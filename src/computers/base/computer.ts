@@ -429,11 +429,17 @@ export abstract class DiveComputer {
       restart();
       return;
     }
-    // The duration may grow during the dive (e.g. after ascent violations).
+    // The duration may change during the dive (e.g. longer after ascent violations, or the setting
+    // changed during the stop): the time already spent at the stop is kept (issue #62: going back
+    // from Count Up to 3 min kept the 99:59 countdown).
     const total = this.safetySeconds(s);
-    if (total > this.safetyTotal) {
-      this.safetyRemaining += total - this.safetyTotal;
+    if (total !== this.safetyTotal) {
+      this.safetyRemaining = Math.max(0, this.safetyRemaining + total - this.safetyTotal);
       this.safetyTotal = total;
+      if (this.safetyRemaining <= 0 && this.safetyState !== 'pending') {
+        this.safetyState = 'done';
+        return;
+      }
     }
     const inWindow = d >= ss.top && d <= ss.bottom;
     if (this.safetyState === 'pending') {
