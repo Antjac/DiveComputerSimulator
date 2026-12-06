@@ -29,6 +29,7 @@ import { renderControls, setupSettings } from './app/settings';
 import { app, computers, session } from './app/state';
 import { setupTabs } from './app/tabs';
 import { setupTissues } from './app/tissues';
+import { setupTelemetry } from './app/telemetry';
 import { setupUpdate } from './app/update';
 import { setupPanes } from './app/panes';
 
@@ -72,6 +73,7 @@ setupRecap();
 setupReplay();
 setupBackup();
 setupUpdate();
+setupTelemetry();
 setupPanes();
 if (import.meta.env.DEV) installDevHook();
 

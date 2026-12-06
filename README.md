@@ -168,6 +168,10 @@ This project is independent and **is not affiliated with, endorsed or sponsored 
 
 If you represent one of these manufacturers and would like something changed or removed, please open an issue.
 
+## Privacy
+
+The hosted version counts visits anonymously with [GoatCounter](https://www.goatcounter.com) (page, country, language, screen size, browser; no cookie, no identifier, no IP address kept; never the content of your dives or settings). It can be turned off in the About dialog or with the browser's Do Not Track setting. Nothing is sent when running locally.
+
 ## Licence
 
 Copyright © 2026 Antoine ALEXANDRE (Antjac) — [https://github.com/Antjac/DiveComputerSimulator](https://github.com/Antjac/DiveComputerSimulator)

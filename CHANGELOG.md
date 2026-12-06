@@ -11,6 +11,10 @@ To report an error: a GitHub issue or antoalex@free.fr. Details are in the Git h
 
 Format : `AAAA-MM-JJ` · modèle(s) · correction ou changement (FR) / fix or change (EN).
 
+## 2026-12-06
+
+- Tous / All · Mesure d'audience anonyme (GoatCounter, sans cookie ni identifiant, désactivable dans « À propos », inactive en développement ; une ouverture hors ligne est comptée au retour du réseau) / Anonymous audience measurement (GoatCounter, no cookie or identifier, can be turned off in About, inactive in development; an offline opening is counted when the network is back).
+
 ## 2026-12-01
 
 - Tous / All · Changer la durée du palier de sécurité pendant le palier garde le temps déjà passé au palier, que la durée augmente ou diminue : revenir de Count Up à 3 min reprenait un décompte de 99:59 (Peregrine) ou de 24 h (Teric, Perdix 3), faussant le palier affiché et la TTS ; un palier dont la nouvelle durée est déjà écoulée est terminé (ticket n° 62) / Changing the safety stop length during the stop keeps the time already spent at the stop, whether the length grows or shrinks: going back from Count Up to 3 min resumed a 99:59 (Peregrine) or 24 h (Teric, Perdix 3) countdown, skewing the stop shown and the TTS; a stop whose new length has already elapsed is completed (issue #62).
