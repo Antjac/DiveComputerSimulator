@@ -169,6 +169,10 @@ Ce projet est indépendant et **n'est ni affilié, ni approuvé, ni sponsorisé*
 
 Si vous représentez l'un de ces fabricants et souhaitez qu'un élément soit modifié ou retiré, ouvrez une issue.
 
+## Confidentialité
+
+La version hébergée compte les visites de façon anonyme avec [GoatCounter](https://www.goatcounter.com) (page, pays, langue, taille d'écran, navigateur ; ni cookie, ni identifiant, ni adresse IP conservée ; jamais le contenu de vos plongées ni de vos réglages). On peut la désactiver dans la fenêtre « À propos » ou avec le réglage Do Not Track du navigateur. Rien n'est envoyé en exécution locale.
+
 ## Licence
 
 Copyright © 2026 Antoine ALEXANDRE (Antjac) — [https://github.com/Antjac/DiveComputerSimulator](https://github.com/Antjac/DiveComputerSimulator)

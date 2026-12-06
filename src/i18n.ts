@@ -575,6 +575,12 @@ const dict = {
     fr: 'Signaler une erreur : un écart avec un manuel ou un calcul erroné est corrigé dès que possible et noté dans le journal des corrections (CHANGELOG.md sur GitHub). Contact :',
     en: 'Report an error: a gap with a manual or a wrong calculation is fixed as soon as possible and recorded in the change log (CHANGELOG.md on GitHub). Contact:',
   },
+  privacyTitle: { fr: 'Confidentialité', en: 'Privacy' },
+  privacyText: {
+    fr: 'Le simulateur compte les visites de façon anonyme avec GoatCounter, sans cookie ni identifiant : seuls la page, le pays, la langue, la taille d’écran et le navigateur sont comptés, sans adresse IP conservée, et jamais le contenu de vos plongées ni de vos réglages. Ces statistiques ne servent qu’à connaître l’audience. Vous pouvez les désactiver ci-dessous.',
+    en: 'The simulator counts visits anonymously with GoatCounter, with no cookie or identifier: only the page, country, language, screen size and browser are counted, with no IP address kept, and never the content of your dives or settings. These statistics are only used to measure the audience. You can turn them off below.',
+  },
+  privacyToggle: { fr: 'Autoriser la mesure d’audience anonyme', en: 'Allow anonymous audience measurement' },
   aboutSource: { fr: 'Code source :', en: 'Source code:' },
   helpSource: { fr: 'Code source, suggestions et signalements sur GitHub :', en: 'Source code, suggestions and issues on GitHub:' },
   aboutDiverModel: {
