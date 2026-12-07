@@ -19,7 +19,7 @@ import { renderRescue } from './rescue';
 import { savePrefs } from './prefs';
 import { renderControls } from './settings';
 import { $, app, computers, session } from './state';
-import { paneShown } from './tabs';
+import { paneShown, watchSheet } from './tabs';
 import { renderTissues } from './tissues';
 
 export const scene = new Scene($<HTMLCanvasElement>('scene'), session);
@@ -102,6 +102,7 @@ export function refresh(full = false): void {
     .join(''));
   if (!app.replaying) updateAlertHelp(v, out.innerHTML); // a replay does not explain nor record alerts again
   trackRecap(v);
+  watchSheet(v.alarms);
 
   // Every computer is computed only while the comparison is on screen.
   if (paneShown('compare')) renderCompare(computers.map((c) => [c, c === app.active ? v : c.compute(session)] as const));

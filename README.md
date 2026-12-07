@@ -86,6 +86,8 @@ To report a gap with a manual or contribute code, see [CONTRIBUTING.md](CONTRIBU
 
 ## Offline and mobile
 
+On a phone the page is laid out for the thumb: the header keeps the computer list and a ⋯ menu (help, MN90 tables, alert explanations, sounds, about, language) in place of the header buttons mentioned below; the depth buttons and the time speed sit in a bar under the water view, which a button enlarges; the Settings / Compare / Tissues / Logbook / Exercises panel can be enlarged (⤢, or drag its title) and shrinks by itself on a new alarm.
+
 The app is an installable PWA that works fully offline: after the first visit, a service worker keeps every file
 (code, 3D view, fonts, icons) in the device cache. On a phone, use "Add to home screen" (Android/Chrome) or
 "Share → Add to Home Screen" (iOS/Safari); on a computer, the install icon of the address bar (Chrome, Edge) or File → Add to Dock (Safari on macOS). The welcome notice also has an "Install the app" button (Android and desktop Chrome/Edge: the browser prompt; iPhone/iPad: the steps to follow); it is hidden once the app is installed. Updates are

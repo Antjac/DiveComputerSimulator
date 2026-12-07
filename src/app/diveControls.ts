@@ -10,9 +10,13 @@ import { savePrefs } from './prefs';
 import { refresh } from './render';
 import { resumeFromReplay, startLiveReplay } from './replay';
 import { renderControls } from './settings';
-import { $, app, computers, mn90, session } from './state';
+import { $, app, compactMq, computers, mn90, session } from './state';
 
 let hintShown = false;
+let hintTimer = 0;
+
+/** Phones: how long the 3D view's hint stays over the small water column. */
+const HINT_MS = 6000;
 
 /** 2D water column / 3D view. Three.js is only loaded when the 3D view is first shown. */
 export async function setView(v: '2d' | '3d'): Promise<void> {
@@ -35,7 +39,18 @@ export async function setView(v: '2d' | '3d'): Promise<void> {
   $('scene').hidden = v === '3d';
   $('scene3d').hidden = v === '2d';
   $('env-select').hidden = v === '2d';
-  $('scene-hint').hidden = v === '2d' || hintShown;
+  // Touch screens: a short hint without the mouse actions, which goes by itself.
+  const hint = $('scene-hint');
+  hint.dataset.i18n = compactMq.matches ? 'hint3dTouch' : 'hint3d';
+  hint.textContent = t(compactMq.matches ? 'hint3dTouch' : 'hint3d');
+  hint.hidden = v === '2d' || hintShown;
+  window.clearTimeout(hintTimer);
+  if (compactMq.matches && !hint.hidden) {
+    hintTimer = window.setTimeout(() => {
+      hintShown = true;
+      hint.hidden = true;
+    }, HINT_MS);
+  }
   $('turn-ctl').hidden = v === '2d';
   // Only the 3D view has a seabed under the diver.
   if (v === '2d') session.seabed = Infinity;
@@ -110,6 +125,11 @@ export function setupDiveControls(): void {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-speed]');
     if (!b) return;
     app.speed = Number(b.dataset.speed);
+    renderControls();
+  });
+
+  $('speed-select').addEventListener('change', (e) => {
+    app.speed = Number((e.target as HTMLSelectElement).value);
     renderControls();
   });
 

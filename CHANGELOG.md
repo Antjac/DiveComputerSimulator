@@ -11,6 +11,10 @@ To report an error: a GitHub issue or antoalex@free.fr. Details are in the Git h
 
 Format : `AAAA-MM-JJ` · modèle(s) · correction ou changement (FR) / fix or change (EN).
 
+## 2026-12-07
+
+- Tous / All · Affichage sur téléphone revu : en-tête réduit au choix de l'ordinateur et à un menu ⋯ (aide, tables MN90, explications des alertes, sons, à propos, langue) ; boutons de profondeur et vitesse du temps (en liste) dans une barre sous la vue ; vue mer en bandeau, agrandissable ; panneau Réglages / Comparer / Tissus / Carnet / Exercices agrandissable au choix (⤢ ou glisser son titre), réduit de lui-même à une nouvelle alarme ; note de l'onglet Comparer sur deux lignes (un toucher la déplie) ; textes destinés à la souris retirés. La version pour grand écran ne change pas / Phone layout reworked: header reduced to the computer list and a ⋯ menu (help, MN90 tables, alert explanations, sounds, about, language); depth buttons and time speed (as a list) in a bar under the view; water view as a band that can be enlarged; Settings / Compare / Tissues / Logbook / Exercises panel that can be enlarged (⤢ or drag its title), shrinking by itself on a new alarm; Compare note on two lines (tap to unfold); mouse-only texts removed. The wide-screen layout is unchanged.
+
 ## 2026-12-06
 
 - Tous / All · Mesure d'audience anonyme (GoatCounter, sans cookie ni identifiant, désactivable dans « À propos », inactive en développement ; une ouverture hors ligne est comptée au retour du réseau) / Anonymous audience measurement (GoatCounter, no cookie or identifier, can be turned off in About, inactive in development; an offline opening is counted when the network is back).

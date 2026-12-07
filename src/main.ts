@@ -19,6 +19,7 @@ import { applyI18n, setupLanguage } from './app/language';
 import { loadRecords } from './app/diveStore';
 import { renderLog, setupLogbook } from './app/logbook';
 import { setupMn90 } from './app/mn90';
+import { setupMobile } from './app/mobile';
 import { startLoop } from './app/loop';
 import { applyPrefs } from './app/prefs';
 import { onDiveClosed, resetRecapTrack, setupRecap } from './app/recap';
@@ -51,6 +52,7 @@ session.on((e) => {
 });
 
 setupSettings();
+setupMobile();
 setupDiveControls();
 setupDialogs();
 setupInstall();

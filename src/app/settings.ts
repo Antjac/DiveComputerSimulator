@@ -167,6 +167,10 @@ export function renderControls(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === app.view));
 
   $('speed-group').innerHTML = SPEEDS.map((s) => `<button data-speed="${s}" class="${s === app.speed ? 'on' : ''}">×${s}</button>`).join('');
+  // Phones: the speeds as a list.
+  const speedSel = $<HTMLSelectElement>('speed-select');
+  speedSel.innerHTML = SPEEDS.map((x) => `<option value="${x}" ${x === app.speed ? 'selected' : ''}>×${x}</option>`).join('');
+  speedSel.disabled = !!session.emergency;
   // Icon and label: a narrow time bar keeps only the icon (the label stays as the tooltip).
   const pause = $('btn-pause');
   const label = t(app.paused ? 'play' : 'pause');

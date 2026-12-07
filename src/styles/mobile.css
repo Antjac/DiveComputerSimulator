@@ -1,0 +1,85 @@
+/* Phones (app/mobile.ts, app/tabs.ts). Imported last: these rules override the page's sheets. */
+#more-btn, #more-menu, #speed-select, #scene-size, .sheet-grow, .mlbl, .mstate { display: none; }
+
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  /* Header: the computer list and the ⋯ menu. */
+  .app-header { position: relative; }
+  .brand { display: none; }
+  #more-btn { display: block; flex: none; width: 40px; padding: 0; font-size: 20px; line-height: 1; }
+  #more-menu {
+    display: flex; flex-direction: column; gap: 6px;
+    position: absolute; top: 100%; right: 8px; z-index: 40; width: min(280px, calc(100vw - 16px));
+    max-height: calc(100dvh - 60px); overflow-y: auto; padding: 8px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+  #more-menu[hidden] { display: none; }
+  #more-menu .btn {
+    display: flex; align-items: center; gap: 10px; flex: none; width: 100%; min-height: 44px; margin: 0;
+    padding: 6px 10px; font-size: 14px; font-weight: 500; text-align: left; color: var(--ink);
+  }
+  #more-menu .btn .icon { display: inline-block; width: 22px; flex: none; text-align: center; order: -1; }
+  #more-menu #mn90-open > span:not(.mlbl) { width: auto; min-width: 22px; font-size: 11px; font-weight: 700; color: var(--accent); }
+  #more-menu #tour-open > span:not(.mlbl):not(.icon), #more-menu #about-open > span:not(.mlbl):not(.icon) { display: none; }
+  #more-menu .mlbl { display: inline; flex: 1; }
+  #more-menu .mstate { display: inline; font-size: 12px; color: var(--muted); }
+  #more-menu #alert-help-toggle::after { display: none; }
+  #more-menu .seg-toggle { align-self: flex-start; }
+  #more-menu .seg-toggle button { padding: 5px 18px; }
+}
+/* No tooltips on touch screens (header.css): the id rules above must not bring the row back. */
+@media (hover: none), (pointer: coarse) { #more-menu #tips-toggle { display: none; } }
+
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  /* Texts that only take room: the hint about the buttons (and the mouse). */
+  .device-hint { display: none; }
+
+  /* Time bar: depth buttons, pause, and the time speed as a list. */
+  .time-bar { align-items: center; gap: 6px; }
+  .time-bar .scene-ctl { position: static; transform: none; flex-direction: row; gap: 6px; margin-right: auto; }
+  .time-bar .scene-ctl button {
+    width: 48px; height: 48px; background: var(--panel-2); border-color: var(--line);
+  }
+  .time-bar .scene-ctl button:active, .time-bar .scene-ctl button.pressed { background: rgba(76, 195, 255, 0.45); }
+  .time-bar .scene-ctl .hand-sign { width: 30px; height: 30px; }
+  .time-bar #btn-pause { min-width: 44px; min-height: 44px; font-size: 13px; }
+  .time-bar #btn-pause .lbl { display: none; }
+  .time-bar #speed-group { display: none; }
+  #speed-select { display: block; flex: none; min-height: 44px; min-width: 68px; font-variant-numeric: tabular-nums; }
+
+  /* Water column: a band, enlarged with its button (also while a replay bar or a rescue alert is there). */
+  #scene-size {
+    display: grid; place-items: center; position: absolute; right: 6px; top: 6px; z-index: 2;
+    width: 36px; height: 36px; padding: 0; font-size: 17px; cursor: pointer;
+    color: #fff; background: rgba(5, 12, 20, 0.6); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
+  }
+  .scene-top { right: 48px; }
+  .scene-hint { right: 8px; }
+  .scene-ctl.turn { left: 0; right: 0; top: auto; bottom: 30px; transform: none; justify-content: space-between; padding: 0 6px; pointer-events: none; }
+  .scene-ctl.turn button { width: 42px; height: 42px; font-size: 16px; pointer-events: auto; }
+
+  /* Compare: the note on two lines (a tap unfolds it), so the table shows at once. */
+  .compare-note { flex: none; cursor: pointer; }
+  .compare-note:not(.unfold) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: 0; }
+  table.compare th, table.compare td { padding-left: 4px; padding-right: 4px; }
+
+  /* Sheet: enlarge / shrink button beside the close button; the title band can also be dragged. */
+  .sheet.open > .sheet-title { right: 90px; touch-action: none; cursor: ns-resize; }
+  .sheet.open > .sheet-grow {
+    display: block; position: absolute; top: 5px; right: 48px; z-index: 1; width: 34px; height: 34px; min-height: 0;
+    border: 1px solid var(--line); border-radius: 50%; background: var(--panel-2); color: var(--ink); font-size: 16px; cursor: pointer;
+  }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .app { grid-template-rows: minmax(0, 1fr) clamp(185px, 30dvh, 270px) auto; }
+  .app.scene-big, .app:has(#rescue:not([hidden])) { grid-template-rows: minmax(0, 1fr) minmax(0, 1.4fr) auto; }
+  .app:has(#replay-bar:not([hidden])) { grid-template-rows: minmax(0, 1fr) minmax(0, 1.15fr) auto; }
+}
+/* Landscape: the water column is already as tall as the computer. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #scene-size { display: none; }
+}
+/* Narrow phones: slightly smaller depth buttons, all on one row. */
+@media (max-width: 359px) {
+  .time-bar .scene-ctl button { width: 42px; height: 42px; }
+}

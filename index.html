@@ -15,7 +15,7 @@
       <div class="brand">
         <div class="brand-row">
           <h1 data-i18n="title"></h1>
-          <button class="btn tour-open" id="tour-open" data-i18n-title="tourOpen"><span data-i18n="tourOpen"></span><span class="icon" aria-hidden="true">?</span></button>
+          <button class="btn tour-open" id="tour-open" data-i18n-title="tourOpen"><span data-i18n="tourOpen"></span><span class="icon" aria-hidden="true">?</span><span class="mlbl" data-i18n="tourOpen"></span></button>
         </div>
       </div>
       <div class="header-actions">
@@ -23,14 +23,17 @@
           <span data-i18n="computerPick"></span>
           <select id="computer-select"></select>
         </label>
-        <button class="btn" id="mn90-open" data-i18n-title="mn90Open"><span data-i18n="mn90Btn"></span></button>
-        <button class="btn icon-only" id="tips-toggle" aria-pressed="true"><span class="icon" aria-hidden="true">💬</span></button>
-        <button class="btn icon-only" id="alert-help-toggle" aria-pressed="true"><span class="icon" aria-hidden="true">🎓</span></button>
-        <button class="btn icon-only" id="sound-toggle" aria-pressed="false"><span class="icon" aria-hidden="true">🔇</span></button>
-        <button class="btn" id="about-open" data-i18n-title="about"><span data-i18n="about"></span><span class="icon" aria-hidden="true">i</span></button>
+        <button class="btn" id="mn90-open" data-i18n-title="mn90Open"><span data-i18n="mn90Btn"></span><span class="mlbl" data-i18n="mMn90"></span></button>
+        <button class="btn icon-only" id="tips-toggle" aria-pressed="true"><span class="icon" aria-hidden="true">💬</span><span class="mlbl" data-i18n="mTips"></span><span class="mstate"></span></button>
+        <button class="btn icon-only" id="alert-help-toggle" aria-pressed="true"><span class="icon" aria-hidden="true">🎓</span><span class="mlbl" data-i18n="mAlerts"></span><span class="mstate"></span></button>
+        <button class="btn icon-only" id="sound-toggle" aria-pressed="false"><span class="icon" aria-hidden="true">🔇</span><span class="mlbl" data-i18n="mSound"></span><span class="mstate"></span></button>
+        <button class="btn" id="about-open" data-i18n-title="about"><span data-i18n="about"></span><span class="icon" aria-hidden="true">i</span><span class="mlbl" data-i18n="about"></span></button>
         <div class="seg-toggle" role="group" aria-label="Language">
           <button data-lang="fr">FR</button><button data-lang="en">EN</button>
         </div>
+        <button class="btn" id="more-btn" data-i18n-title="more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">⋯</button>
+        <!-- Phones: the header buttons above are moved here (app/mobile.ts). -->
+        <div id="more-menu" hidden></div>
       </div>
     </header>
 
@@ -47,6 +50,7 @@
           <select id="env-select" hidden></select>
         </div>
         <p class="scene-hint" id="scene-hint" data-i18n="hint3d" hidden></p>
+        <button id="scene-size"></button>
         <div class="scene-ctl">
           <button data-move="-1" data-i18n-title="rateUp" data-sign="up"></button>
           <button data-stop data-i18n-title="rateStop" data-sign="hold"></button>
@@ -91,6 +95,7 @@
       <div class="panel time-bar" id="time-bar">
         <button id="btn-pause" class="btn"></button>
         <div id="speed-group" class="seg-toggle" role="group" data-i18n-title="speed"></div>
+        <select id="speed-select" data-i18n-title="speed"></select>
       </div>
       <!-- Replay of a closed dive (app/replay.ts): moment, transport, exit. -->
       <div class="panel replay-bar" id="replay-bar" hidden></div>
@@ -127,6 +132,7 @@
         <button class="sheet-close" id="sheet-close" data-i18n-title="close" aria-label="Close">✕</button>
         <!-- Phones: name of the open tab, in the band of the close button (tabs.ts). -->
         <p class="sheet-title" id="sheet-title"></p>
+        <button class="sheet-grow" id="sheet-grow"></button>
         <div class="tab-body" data-pane="settings">
           <div id="algo-info" class="algo-info"></div>
           <div class="settings-grid">

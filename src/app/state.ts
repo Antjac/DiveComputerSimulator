@@ -39,6 +39,8 @@ export const app = {
   activeTab: 'settings',
   /** Phones: the sheet is closed at start. */
   sheetOpen: !compactMq.matches,
+  /** Phones: the user enlarged the sheet over the computer (app/tabs.ts). */
+  sheetBig: false,
   /** 3D view, loaded on first use. */
   scene3d: null as Scene3D | null,
   /** Alarm sounds of the computers (off until the user turns them on). */

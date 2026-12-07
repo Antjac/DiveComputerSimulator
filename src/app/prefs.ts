@@ -25,6 +25,8 @@ export interface Prefs {
   alertHelp: 'off' | 'bubble' | 'pause';
   alertHelpMuted: string[];
   recapAuto: boolean;
+  /** Phones: the tab sheet covers the whole page (app/tabs.ts). */
+  sheetBig?: boolean;
   /** Sizes of the resizable panes (app/panes.ts), px. */
   panes?: { scene?: number; side?: number; profile?: number };
 }
@@ -60,6 +62,7 @@ export function currentPrefs(): Prefs {
     alertHelp: app.alertHelp,
     alertHelpMuted: app.alertHelpMuted,
     recapAuto: app.recapAuto,
+    sheetBig: app.sheetBig,
     panes: app.panes,
   };
 }
@@ -90,7 +93,7 @@ export function cleanPrefs(v: unknown): Partial<Prefs> | null {
   const bool = (k: string) => typeof o[k] === 'boolean' && (out[k] = o[k]);
   const num = (k: string, min: number, max: number) => typeof o[k] === 'number' && Number.isFinite(o[k]) && (o[k] as number) >= min && (o[k] as number) <= max && (out[k] = o[k]);
   ['computer', 'units', 'tank', 'stage', 'view', 'env', 'alertHelp'].forEach(str);
-  ['transmitter', 'spgWithTx', 'rescue', 'advanced', 'sound', 'tips', 'recapAuto'].forEach(bool);
+  ['transmitter', 'spgWithTx', 'rescue', 'advanced', 'sound', 'tips', 'recapAuto', 'sheetBig'].forEach(bool);
   num('o2', 5, 100);
   num('site', 1, 200);
   num('rmv', 5, 60);
@@ -145,6 +148,7 @@ export function applyPrefs(): void {
   app.tips = prefs.tips !== false; // on unless turned off
   app.alertHelp = prefs.alertHelp === 'off' || prefs.alertHelp === 'pause' ? prefs.alertHelp : 'bubble'; // bubble unless changed
   app.recapAuto = prefs.recapAuto !== false; // on unless turned off
+  app.sheetBig = prefs.sheetBig === true; // off unless chosen
   app.panes = prefs.panes && typeof prefs.panes === 'object' ? cleanPanes(prefs.panes as Record<string, unknown>) : {};
   app.alertHelpMuted = Array.isArray(prefs.alertHelpMuted) ? prefs.alertHelpMuted.filter((a) => typeof a === 'string') : [];
 }

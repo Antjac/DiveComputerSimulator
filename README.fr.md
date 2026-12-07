@@ -86,6 +86,8 @@ Pour signaler un écart avec un manuel ou contribuer au code, voir [CONTRIBUTING
 
 ## Hors ligne et mobile
 
+Sur téléphone, la page est disposée pour le pouce : l'en-tête garde le choix de l'ordinateur et un menu ⋯ (aide, tables MN90, explications des alertes, sons, à propos, langue) à la place des boutons d'en-tête cités plus bas ; les boutons de profondeur et la vitesse du temps sont dans une barre sous la vue mer, qu'un bouton agrandit ; le panneau Réglages / Comparer / Tissus / Carnet / Exercices peut être agrandi (⤢, ou glisser son titre) et se réduit de lui-même à une nouvelle alarme.
+
 L'application est une PWA installable qui fonctionne entièrement hors ligne : après la première visite, un
 service worker conserve tous les fichiers (code, vue 3D, polices, icônes) dans le cache de l'appareil. Sur
 téléphone, utiliser « Ajouter à l'écran d'accueil » (Android/Chrome) ou « Partager → Sur l'écran d'accueil »

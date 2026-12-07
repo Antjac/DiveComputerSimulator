@@ -5,7 +5,7 @@ import { withHandSigns } from '../ui/handSigns';
 import { Tour, type TourStep } from '../ui/tour';
 import { renderControls } from './settings';
 import { $, app, compactMq, q } from './state';
-import { showTabs } from './tabs';
+import { showTabs, shrinkSheet } from './tabs';
 
 const tour = new Tour(() => ({
   prev: t('tourPrev'),
@@ -19,12 +19,16 @@ const tabStep = (tab: string, title: I18nKey, body: I18nKey, targets?: () => (El
   before: () => {
     app.activeTab = tab;
     app.sheetOpen = true;
+    shrinkSheet();
     showTabs();
   },
   targets: targets ?? (() => [q(`[data-tab="${tab}"]`), q(`[data-pane="${tab}"]`)]),
   title: () => t(title),
   body: () => t(body),
 });
+
+/** Phones: the header buttons are in the ⋯ menu (app/mobile.ts). */
+const headerButton = (id: string) => $(compactMq.matches ? 'more-btn' : id);
 
 const TOUR: TourStep[] = [
   { title: () => t('tourWelcomeT'), body: () => t('tourWelcomeB') },
@@ -34,7 +38,7 @@ const TOUR: TourStep[] = [
   { targets: () => [q('.scene-top')], title: () => t('tourViewT'), body: () => t('tourViewB') },
   { targets: () => [$('time-bar')], title: () => t('tourTimeT'), body: () => t('tourTimeB') },
   { targets: () => [$('device'), $('spg'), $('device-alarms')], title: () => t('tourDeviceT'), body: () => t('tourDeviceB') },
-  { targets: () => [$('alert-help-toggle')], title: () => t('tourAlertHelpT'), body: () => t('tourAlertHelpB') },
+  { targets: () => [headerButton('alert-help-toggle')], title: () => t('tourAlertHelpT'), body: () => `${compactMq.matches ? `${t('tourInMenu')} ` : ''}${t('tourAlertHelpB')}` },
   { targets: () => [q('.profile-box')], optional: true, title: () => t('tourProfileT'), body: () => t('tourProfileB') },
   // Phones: the tab is in the bottom bar, below the sheet, and would stretch the spotlight over the
   // time controls (next step).
@@ -45,7 +49,7 @@ const TOUR: TourStep[] = [
   tabStep('tissues', 'tourTissuesT', 'tourTissuesB'),
   tabStep('log', 'tourLogT', 'tourLogB'),
   tabStep('exercises', 'tourExercisesT', 'tourExercisesB'),
-  { targets: () => [$('tour-open')], title: () => t('tourEndT'), body: () => t('tourEndB') },
+  { targets: () => [headerButton('tour-open')], title: () => t('tourEndT'), body: () => t(compactMq.matches ? 'tourEndPhoneB' : 'tourEndB') },
 ];
 
 export function tourRunning(): boolean {
@@ -64,7 +68,7 @@ export function startTour(): void {
     showTabs();
     q('[data-pane="settings"]')!.scrollTop = saved.scroll;
     renderControls();
-    $('tour-open').focus();
+    headerButton('tour-open').focus();
   });
 }
 
