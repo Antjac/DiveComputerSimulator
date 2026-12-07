@@ -2,6 +2,7 @@
 // bottom bar and open a sheet over the water column: closed at start, a tap on the open tab (or ✕)
 // closes it.
 import { t } from '../i18n';
+import { icon } from '../ui/icons';
 import { savePrefs } from './prefs';
 import { refresh } from './render';
 import { $, app, compactMq } from './state';
@@ -36,7 +37,7 @@ function renderSheetSize(): void {
   b.dataset.i18nTitle = big ? 'sheetShrink' : 'sheetGrow'; // applyI18n (language.ts)
   b.title = t(big ? 'sheetShrink' : 'sheetGrow');
   b.setAttribute('aria-label', b.title);
-  b.textContent = big ? '⤡' : '⤢';
+  b.innerHTML = icon(big ? 'chevronDown' : 'chevronUp');
   placeSheet();
 }
 

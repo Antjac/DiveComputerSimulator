@@ -13,6 +13,13 @@ const PATHS = {
   print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
   /** Bin: erase. */
   trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',
+  /** Chevrons: enlarge or shrink the phone sheet (it grows upwards). */
+  chevronUp: '<path d="m6 15 6-6 6 6"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  close: '<path d="M7 7l10 10M17 7 7 17"/>',
+  /** Corners pointing out or in: enlarge or shrink the water view. */
+  expand: '<path d="M9 4H4v5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  collapse: '<path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4"/>',
 };
 
 export type IconName = keyof typeof PATHS;

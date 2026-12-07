@@ -3,6 +3,7 @@
 // thumb reach; the water column is a band that a button enlarges. The elements are moved, not copied
 // (their listeners follow them), and put back on wider screens.
 import { t } from '../i18n';
+import { icon } from '../ui/icons';
 import { $, app, compactMq, q } from './state';
 
 /** Header controls that go into the ⋯ menu, in the menu's order. */
@@ -52,7 +53,7 @@ function setSceneBig(big: boolean): void {
   b.dataset.i18nTitle = big ? 'sceneShrink' : 'sceneGrow'; // applyI18n (language.ts)
   b.title = t(big ? 'sceneShrink' : 'sceneGrow');
   b.setAttribute('aria-label', b.title);
-  b.textContent = big ? '⤡' : '⤢';
+  b.innerHTML = icon(big ? 'collapse' : 'expand');
 }
 
 export function setupMobile(): void {

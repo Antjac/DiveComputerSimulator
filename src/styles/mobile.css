@@ -50,7 +50,7 @@
   /* Water column: a band, enlarged with its button (also while a replay bar or a rescue alert is there). */
   #scene-size {
     display: grid; place-items: center; position: absolute; right: 6px; top: 6px; z-index: 2;
-    width: 36px; height: 36px; padding: 0; font-size: 17px; cursor: pointer;
+    width: 36px; height: 36px; padding: 0; cursor: pointer;
     color: #fff; background: rgba(5, 12, 20, 0.6); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
   }
   .scene-top { right: 48px; }
@@ -65,9 +65,19 @@
 
   /* Sheet: enlarge / shrink button beside the close button; the title band can also be dragged. */
   .sheet.open > .sheet-title { right: 90px; touch-action: none; cursor: ns-resize; }
-  .sheet.open > .sheet-grow {
-    display: block; position: absolute; top: 5px; right: 48px; z-index: 1; width: 34px; height: 34px; min-height: 0;
-    border: 1px solid var(--line); border-radius: 50%; background: var(--panel-2); color: var(--ink); font-size: 16px; cursor: pointer;
+  /* The two buttons: plain icons, a square only under the finger. */
+  .sheet.open > .sheet-grow { display: grid; right: 46px; }
+  .sheet.open > .sheet-close, .sheet.open > .sheet-grow {
+    place-items: center; position: absolute; top: 4px; z-index: 1; width: 36px; height: 36px; min-height: 0; padding: 0;
+    border: 0; border-radius: 8px; background: none; color: var(--ink-2); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .sheet.open > .sheet-close { display: grid; right: 6px; }
+  .sheet.open > .sheet-close:active, .sheet.open > .sheet-grow:active { background: var(--panel-2); color: var(--ink); }
+  .sheet-close .ico, .sheet-grow .ico, #scene-size .ico { width: 20px; height: 20px; }
+  /* Grab handle: the title band can be dragged. */
+  .sheet.open::before {
+    content: ''; position: absolute; left: 50%; top: 5px; width: 36px; height: 4px; margin-left: -18px;
+    border-radius: 2px; background: var(--line); pointer-events: none;
   }
 }
 @media (max-width: 640px) and (orientation: portrait) {
