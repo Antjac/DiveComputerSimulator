@@ -3,11 +3,16 @@
 // drawing is a stop missed. Two ways: "Replay" plays it on reset computers, outside the logbook (main gas,
 // tank, breathing rate and transmitter of the Settings tab); "Dive this profile" dives it now, from the
 // diver's current state (tissues, gear, gases that can be switched), and the dive goes to the logbook like
-// any other. The last profile is kept in the browser.
+// any other; "Save to the logbook" does the same at once, without showing it (the shown computer's alerts
+// are recorded, not explained). The last profile is kept in the browser.
 import type { Series } from '../engine/script';
-import { t } from '../i18n';
+import { lang, t } from '../i18n';
 import { FT_PER_M, depthLabel, depthUnit, depthVal, imperial, rateLabel } from '../units';
+import { recordAlerts } from './alertHelp';
 import { exerciseBusy } from './exercises';
+import { advance } from './loop';
+import { openRecap, trackRecap } from './recap';
+import { refresh } from './render';
 import { tourRunning } from './guidedTour';
 import { renderControls } from './settings';
 import { startImportedReplay, stopReplay } from './replay';
@@ -141,9 +146,11 @@ function render(): void {
     edit.querySelector<HTMLButtonElement>('[data-dp="del"]')!.disabled = selected === pts.length - 1 || pts.length <= 3;
   }
   dlg.querySelector<HTMLButtonElement>('[data-dp="play"]')!.disabled = !playable();
-  const dive = dlg.querySelector<HTMLButtonElement>('[data-dp="dive"]')!;
-  dive.disabled = !playable() || !canDive();
-  dive.title = t(canDive() ? 'dpDiveHelp' : 'dpDiveBusy');
+  for (const [act, help] of [['dive', 'dpDiveHelp'], ['save', 'dpSaveHelp']] as const) {
+    const b = dlg.querySelector<HTMLButtonElement>(`[data-dp="${act}"]`)!;
+    b.disabled = !playable() || !canDive();
+    b.title = t(canDive() ? help : 'dpDiveBusy');
+  }
 }
 
 /** A drawn profile can be dived now: at the surface between dives, nothing else going on. */
@@ -152,15 +159,58 @@ const canDive = () => !session.inDive && !session.scripted && !session.emergency
 /** Surface time before the descent of a profile dived live (s). */
 const LIVE_LEAD = 10;
 
-/** Dives the profile now: the diver follows it, the dive goes to the logbook. */
-function dive(): void {
-  if (!playable() || !canDive()) return;
-  dlg?.close();
+/** The diver starts following the profile, from the surface now. */
+function follow(): void {
   const at = (time: number): number => session.clock + LIVE_LEAD + time;
   session.followScript({
     depth: pts.map(([time, d]) => [at(time), d]), gases: [{ ...session.backGas }], tank: { ...session.tank },
     switches: [], pressure: [], temperature: [], ownGear: true,
   });
+}
+
+/** Seconds simulated between two looks at the shown computer (alerts, recap) when saving at once. */
+const LOOK_EVERY = 2;
+
+/**
+ * Dives the profile at once, without drawing it: the dive is closed and saved to the logbook, the diver
+ * is at the surface after it (as after "Dive this profile"). The shown computer is looked at every
+ * LOOK_EVERY s for its alerts and the recap, without sounds nor explanations.
+ */
+function saveNow(): void {
+  if (!playable() || !canDive()) return;
+  dlg?.close();
+  const wait = document.createElement('dialog');
+  wait.className = 'modal';
+  wait.innerHTML = `<p>${t('dpSaving')}</p>`;
+  document.body.append(wait);
+  wait.showModal();
+  // The simulation blocks the page: let the message be drawn first.
+  setTimeout(() => {
+    const dives = session.log.length;
+    follow();
+    const end = session.clock + LIVE_LEAD + pts[pts.length - 1][0] + 600; // the dive closes after 3 min at the surface
+    while (session.log.length === dives && !session.emergency && session.clock < end) {
+      advance(LOOK_EVERY, session.inDive ? 0.5 : LOOK_EVERY);
+      const v = app.active.compute(session);
+      session.reportedCeiling = v.ceiling;
+      const out = { innerHTML: '' };
+      app.active.render(out as HTMLElement, v, session, lang());
+      recordAlerts(v, out.innerHTML);
+      trackRecap(v);
+    }
+    wait.close();
+    wait.remove();
+    refresh(true);
+    // The recap opens as at the end of any dive (it did not while the message was shown).
+    if (session.log.length > dives && app.recapAuto && app.selectedDive) openRecap(app.selectedDive);
+  }, 50);
+}
+
+/** Dives the profile now: the diver follows it, the dive goes to the logbook. */
+function dive(): void {
+  if (!playable() || !canDive()) return;
+  dlg?.close();
+  follow();
   app.paused = false;
   // Phones: the sheet opened for the logbook would hide the dive.
   if (compactMq.matches) {
@@ -248,7 +298,8 @@ export function openDrawProfile(): void {
       <button type="button" class="btn" data-dp="example">${t('dpExample')}</button>
       <span class="rp-gap"></span>
       <button type="button" class="btn" data-dp="play" title="${t('dpPlayHelp')}">${t('dpPlay')}</button>
-      <button type="button" class="btn primary" data-dp="dive">${t('dpDive')}</button>
+      <button type="button" class="btn" data-dp="dive">${t('dpDive')}</button>
+      <button type="button" class="btn primary" data-dp="save">${t('dpSave')}</button>
       <button type="button" class="btn" data-dp="close">✕</button>
     </div>`;
   const chart = dlg.querySelector<HTMLElement>('.dp-chart')!;
@@ -302,6 +353,7 @@ export function openDrawProfile(): void {
     if (act === 'close') dlg?.close();
     else if (act === 'play') play();
     else if (act === 'dive') dive();
+    else if (act === 'save') saveNow();
     else if (act === 'del') remove();
     else if (act === 'example') {
       pts = EXAMPLE.map((p) => [...p] as [number, number]);

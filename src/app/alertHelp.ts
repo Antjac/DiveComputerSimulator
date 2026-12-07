@@ -266,9 +266,11 @@ function record(items: Item[], screen: string): void {
   activeNow = new Set(items.map((i) => i.id));
 }
 
-/** Called on every refresh with the active computer's view and its display (HTML). */
-export function updateAlertHelp(v: ComputerView, screen: string): void {
-  syncChip();
+/**
+ * Records the alerts of the active computer's view, without explaining them (a drawn profile saved at
+ * once, app/drawProfile.ts, has no time for bubbles). Returns the alerts active now.
+ */
+export function recordAlerts(v: ComputerView, screen: string): Item[] {
   if (session.inDive && !wasInDive) {
     // A new dive: every alert will be explained again, and recorded anew.
     explained = new Set();
@@ -279,6 +281,13 @@ export function updateAlertHelp(v: ComputerView, screen: string): void {
   wasInDive = session.inDive;
   const items = activeItems(app.active, v);
   record(items, screen);
+  return items;
+}
+
+/** Called on every refresh with the active computer's view and its display (HTML). */
+export function updateAlertHelp(v: ComputerView, screen: string): void {
+  syncChip();
+  const items = recordAlerts(v, screen);
   const blocked = app.alertHelp === 'off' || exerciseBusy() || tourRunning() || !!session.emergency;
   if (blocked) {
     // An exercise or the guided tour starting, or the explanations turned off: the live bubble goes
