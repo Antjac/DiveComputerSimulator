@@ -214,6 +214,9 @@ const dict = {
   },
   // Logbook saved in the browser, export / import (app/logbook.ts, app/diveStore.ts).
   logDate: { fr: 'Date', en: 'Date' },
+  logName: { fr: 'Nom', en: 'Name' },
+  logNamePh: { fr: 'Nom de la plongée', en: 'Dive name' },
+  logRename: { fr: 'Nommer la plongée', en: 'Name the dive' },
   logComputer: { fr: 'Ordinateur', en: 'Computer' },
   logRecap: { fr: 'Récapitulatif', en: 'Recap' },
   logExport: { fr: 'Exporter tout', en: 'Export all' },
@@ -296,14 +299,26 @@ const dict = {
     en: 'Tap the chart to add a point, drag a point to move it (steps of 15 s and 0.5 m). The profile ends at the surface. It is kept in the browser.',
   },
   dpNote: {
-    fr: 'Le profil est rejoué tel quel : le plongeur ne fait pas les paliers que l’ordinateur demande, un palier absent du dessin est un palier manqué. Gaz principal, bloc, consommation et émetteur : ceux de l’onglet Réglages. Ce n’est pas un outil de planification.',
-    en: 'The profile is replayed as drawn: the diver does not make the stops the computer asks for, a stop missing from the drawing is a missed stop. Main gas, tank, breathing rate and transmitter: those of the Settings tab. It is not a planning tool.',
+    fr: 'Le profil est rejoué tel quel : le plongeur ne fait pas les paliers que l’ordinateur demande, un palier absent du dessin est un palier manqué. « Rejouer » le joue sur des ordinateurs remis à zéro, avec le gaz principal, le bloc, la consommation et l’émetteur des Réglages ; « Plonger ce profil » le plonge maintenant, et la plongée va au carnet. Ce n’est pas un outil de planification.',
+    en: 'The profile is replayed as drawn: the diver does not make the stops the computer asks for, a stop missing from the drawing is a missed stop. “Replay” plays it on reset computers, with the main gas, tank, breathing rate and transmitter of the Settings; “Dive this profile” dives it now, and the dive goes to the logbook. It is not a planning tool.',
   },
   dpTime: { fr: 'Temps', en: 'Time' },
   dpDepth: { fr: 'Profondeur', en: 'Depth' },
   dpDelete: { fr: 'Supprimer le point', en: 'Delete the point' },
   dpExample: { fr: 'Exemple', en: 'Example' },
   dpPlay: { fr: 'Rejouer', en: 'Replay' },
+  dpPlayHelp: { fr: 'Rejoue le profil sur des ordinateurs remis à zéro, sans l’enregistrer dans le carnet', en: 'Replays the profile on reset computers, without saving it to the logbook' },
+  dpDive: { fr: 'Plonger ce profil', en: 'Dive this profile' },
+  dpDiveHelp: {
+    fr: 'Le plongeur suit ce profil maintenant, avec ses tissus, son bloc et ses gaz : la plongée est enregistrée dans le carnet (récapitulatif, replay), et la suivante sera une successive',
+    en: 'The diver follows this profile now, with their tissues, tank and gases: the dive is saved to the logbook (recap, replay), and the next one will be a repetitive dive',
+  },
+  dpDiveBusy: { fr: 'Possible seulement en surface entre deux plongées, hors exercice et hors replay', en: 'Only possible at the surface between dives, outside an exercise and a replay' },
+  dpLive: {
+    fr: 'Le plongeur suit le profil dessiné ; les gaz se changent avec les boutons de l’ordinateur. La plongée sera enregistrée dans le carnet.',
+    en: 'The diver follows the drawn profile; gases are switched with the computer’s buttons. The dive will be saved to the logbook.',
+  },
+  dpLeave: { fr: 'Reprendre la main', en: 'Take back control' },
   dpEdit: { fr: 'Modifier le profil…', en: 'Edit the profile…' },
   dpFast: { fr: 'remontée à plus de {r} (en orange)', en: 'ascent faster than {r} (in orange)' },
   // Imported Subsurface dives (app/subsurface.ts).
@@ -555,8 +570,8 @@ const dict = {
   },
   tourLogT: { fr: 'Carnet', en: 'Logbook' },
   tourLogB: {
-    fr: 'Chaque plongée terminée y est enregistrée. Sur grand écran, cliquez sur une plongée pour revoir son profil. Les tissus restent chargés : la plongée suivante est une successive. Le bouton « Dessiner un profil » rejoue un profil tracé point par point ; le bouton « Subsurface » (en test) rejoue une plongée de votre propre carnet Subsurface.',
-    en: 'Every completed dive is saved here. On a large screen, click a dive to see its profile again. Tissues stay loaded: the next dive is a repetitive dive. The “Draw a profile” button replays a profile drawn point by point; the “Subsurface” button (beta) replays a dive from your own Subsurface logbook.',
+    fr: 'Chaque plongée terminée y est enregistrée. Sur grand écran, cliquez sur une plongée pour revoir son profil. Les tissus restent chargés : la plongée suivante est une successive. Le bouton « Dessiner un profil » rejoue ou fait plonger un profil tracé point par point ; ✎ donne un nom à une plongée ; le bouton « Subsurface » (en test) rejoue une plongée de votre propre carnet Subsurface.',
+    en: 'Every completed dive is saved here. On a large screen, click a dive to see its profile again. Tissues stay loaded: the next dive is a repetitive dive. The “Draw a profile” button replays or dives a profile drawn point by point; ✎ names a dive; the “Subsurface” button (beta) replays a dive from your own Subsurface logbook.',
   },
   tourExercisesT: { fr: 'Exercices', en: 'Exercises' },
   tourExercisesB: {
@@ -821,13 +836,13 @@ const dict = {
   },
   hLogT: { fr: 'Carnet, récapitulatif et replay', en: 'Logbook, recap and replay' },
   hLogB: {
-    fr: '<p>Chaque plongée terminée est enregistrée dans le navigateur. Le <b>récapitulatif</b>, ouvert à la fin de la plongée ou par le bouton en bout de ligne, la résume sur une fiche imprimable, avec l’écran de l’ordinateur à chaque alerte.</p><p>Le bouton <b>replay</b> rejoue une plongée sur n’importe quel ordinateur ; mettre en pause sous l’eau rejoue aussi la plongée en cours. Dans le replay : <kbd>←</kbd> <kbd>→</kbd> pour 10 s (avec <kbd>Maj</kbd> : 1 min), <kbd>Début</kbd> <kbd>Fin</kbd>, alerte précédente ou suivante, clic sur le profil pour aller à un instant, <kbd>Échap</kbd> pour quitter.</p><p><b>Exporter</b> enregistre le carnet, la configuration et les exercices réussis dans un fichier ; <b>Importer…</b> les reprend dans un autre navigateur.</p>',
-    en: '<p>Every completed dive is saved in the browser. The <b>recap</b>, opened at the end of the dive or with the button at the end of its row, sums it up on a printable sheet, with the computer’s display at each alert.</p><p>The <b>replay</b> button plays a dive again on any computer; pausing underwater also replays the dive in progress. In the replay: <kbd>←</kbd> <kbd>→</kbd> for 10 s (with <kbd>Shift</kbd>: 1 min), <kbd>Home</kbd> <kbd>End</kbd>, previous or next alert, click on the profile to go to a moment, <kbd>Esc</kbd> to leave.</p><p><b>Export</b> saves the logbook, the configuration and the passed exercises to a file; <b>Import…</b> brings them into another browser.</p>',
+    fr: '<p>Chaque plongée terminée est enregistrée dans le navigateur ; le bouton ✎ de la colonne Nom lui donne un nom (<kbd>Entrée</kbd> pour valider, <kbd>Échap</kbd> pour annuler, vide pour l’effacer). Le <b>récapitulatif</b>, ouvert à la fin de la plongée ou par le bouton en bout de ligne, la résume sur une fiche imprimable, avec l’écran de l’ordinateur à chaque alerte.</p><p>Le bouton <b>replay</b> rejoue une plongée sur n’importe quel ordinateur ; mettre en pause sous l’eau rejoue aussi la plongée en cours. Dans le replay : <kbd>←</kbd> <kbd>→</kbd> pour 10 s (avec <kbd>Maj</kbd> : 1 min), <kbd>Début</kbd> <kbd>Fin</kbd>, alerte précédente ou suivante, clic sur le profil pour aller à un instant, <kbd>Échap</kbd> pour quitter.</p><p><b>Exporter</b> enregistre le carnet, la configuration et les exercices réussis dans un fichier ; <b>Importer…</b> les reprend dans un autre navigateur.</p>',
+    en: '<p>Every completed dive is saved in the browser; the ✎ button of the Name column names it (<kbd>Enter</kbd> to confirm, <kbd>Esc</kbd> to cancel, empty to remove it). The <b>recap</b>, opened at the end of the dive or with the button at the end of its row, sums it up on a printable sheet, with the computer’s display at each alert.</p><p>The <b>replay</b> button plays a dive again on any computer; pausing underwater also replays the dive in progress. In the replay: <kbd>←</kbd> <kbd>→</kbd> for 10 s (with <kbd>Shift</kbd>: 1 min), <kbd>Home</kbd> <kbd>End</kbd>, previous or next alert, click on the profile to go to a moment, <kbd>Esc</kbd> to leave.</p><p><b>Export</b> saves the logbook, the configuration and the passed exercises to a file; <b>Import…</b> brings them into another browser.</p>',
   },
   hDrawT: { fr: 'Dessiner un profil', en: 'Drawing a profile' },
   hDrawB: {
-    fr: '<p>Carnet › <b>Dessiner un profil…</b> : placez des points sur un graphique profondeur / temps (toucher pour ajouter, glisser pour déplacer, ou saisir les valeurs du point choisi), puis <b>Rejouer</b>. Le profil est rejoué tel quel sur les ordinateurs : un palier absent du dessin est un palier manqué. Changez d’ordinateur pendant le replay pour comparer leurs réactions au même profil. Gaz principal, bloc, consommation et émetteur sont ceux des Réglages. Ce n’est pas un outil de planification.</p>',
-    en: '<p>Logbook › <b>Draw a profile…</b>: place points on a depth / time chart (tap to add, drag to move, or type the values of the selected point), then <b>Replay</b>. The profile is replayed as drawn on the computers: a stop missing from the drawing is a missed stop. Switch computers during the replay to compare how they react to the same profile. Main gas, tank, breathing rate and transmitter are those of the Settings. It is not a planning tool.</p>',
+    fr: '<p>Carnet › <b>Dessiner un profil…</b> : placez des points sur un graphique profondeur / temps (toucher pour ajouter, glisser pour déplacer, ou saisir les valeurs du point choisi), puis :</p><ul><li><b>Rejouer</b> : le profil est joué sur des ordinateurs remis à zéro, hors carnet, avec le gaz principal, le bloc, la consommation et l’émetteur des Réglages. Changez d’ordinateur pendant le replay pour comparer leurs réactions au même profil.</li><li><b>Plonger ce profil</b> (en surface entre deux plongées) : le plongeur le suit maintenant, avec ses tissus, son bloc et ses gaz (les gaz de déco se changent avec les boutons de l’ordinateur). La plongée est enregistrée dans le carnet, avec récapitulatif et replay, et la suivante est une successive. « Reprendre la main » rend les commandes au plongeur là où il est.</li></ul><p>Dans les deux cas le profil est suivi tel quel : un palier absent du dessin est un palier manqué. Ce n’est pas un outil de planification.</p>',
+    en: '<p>Logbook › <b>Draw a profile…</b>: place points on a depth / time chart (tap to add, drag to move, or type the values of the selected point), then:</p><ul><li><b>Replay</b>: the profile is played on reset computers, outside the logbook, with the main gas, tank, breathing rate and transmitter of the Settings. Switch computers during the replay to compare how they react to the same profile.</li><li><b>Dive this profile</b> (at the surface between dives): the diver follows it now, with their tissues, tank and gases (deco gases are switched with the computer’s buttons). The dive is saved to the logbook, with recap and replay, and the next one is a repetitive dive. “Take back control” gives the controls back to the diver where they are.</li></ul><p>Either way the profile is followed as drawn: a stop missing from the drawing is a missed stop. It is not a planning tool.</p>',
   },
   hSsT: { fr: 'Revoir ses plongées Subsurface (fonction en test)', en: 'Replaying your Subsurface dives (experimental)' },
   hSsB: {

@@ -15,6 +15,7 @@ import { shownRecord, trackRecap } from './recap';
 import { updateExercise } from './exercises';
 import { decorateButtons, fitDevice } from './device';
 import { replayRecord, updateReplayBar } from './replay';
+import { updateScriptBar } from './drawProfile';
 import { renderRescue } from './rescue';
 import { savePrefs } from './prefs';
 import { renderControls } from './settings';
@@ -144,6 +145,7 @@ export function refresh(full = false): void {
       ? [...session.profile, { t: session.diveTime, depth: session.depth, ceiling: v.ceiling }]
       : (shownRecord()?.entry.profile ?? []);
   updateReplayBar();
+  updateScriptBar();
   profileChart.unit = depthUnit();
   profileChart.markers = alertMarkers(depthVal);
   const shown = samples.map((p) => ({ t: p.t, depth: depthVal(p.depth), ceiling: depthVal(p.ceiling) }));

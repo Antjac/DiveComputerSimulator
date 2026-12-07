@@ -1,6 +1,6 @@
 import { AIR, Gas, SURFACE_PRESSURE, Tissues, depthToPressure } from './buhlmann';
 import { OxygenTracker } from './oxygen';
-import { breathedAt, diveAt, rmvAt, valueAt, type ScriptedDive } from './script';
+import { breathedAt, diveAt, followedAt, rmvAt, valueAt, type ScriptedDive } from './script';
 
 export const DIVE_START_DEPTH = 1.2; // m
 export const DIVE_END_TIMEOUT = 180; // s spent at the surface before the dive is closed
@@ -113,6 +113,8 @@ export interface ClosedJournal {
   events: JournalEvent[];
   /** Session clock when the dive ended. */
   endClock: number;
+  /** A drawn profile dived live: what the diver followed (the replay follows it too). */
+  script?: readonly ScriptedDive[] | null;
 }
 
 /** Seabed moves smaller than this (m) are not journaled. */
@@ -138,8 +140,33 @@ export function waterTemperature(depth: number): number {
 export class DiveSession {
   tissues = new Tissues();
   oxygen = new OxygenTracker();
-  /** Imported dives being replayed (engine/script.ts): they replace the diver's commands. */
+  /**
+   * Imposed profile (engine/script.ts), in place of the diver's commands: imported dives being replayed,
+   * or a drawn profile dived live (until the dive closes).
+   */
   script: readonly ScriptedDive[] | null = null;
+
+  /** Dives the drawn profile `d` now, from the surface: the dive goes to the logbook like any other. */
+  followScript(d: ScriptedDive): void {
+    if (this.inDive || this.replaying) return;
+    this.journal = [];
+    this.journalToken = this.onJournalStart ? this.onJournalStart() : null;
+    this.script = [d];
+  }
+
+  /** The diver takes back control of a drawn profile dived live, where they are. */
+  leaveScript(): void {
+    if (!this.script || this.replaying || !followedAt(this.script, this.clock)) return;
+    const last = this.script[this.script.length - 1];
+    this.script = [...this.script.slice(0, -1), { ...last, until: this.clock }];
+    this.control = 'target';
+    this.targetDepth = this.depth;
+  }
+
+  /** A drawn profile leads the diver now: their own commands are ignored. */
+  get scripted(): boolean {
+    return followedAt(this.script, this.clock);
+  }
   /** Mix of the main tank (T1). */
   backGas: Gas = { ...AIR };
   /** Decompression gases carried in stage tanks (at most MAX_DECO_GASES). */
@@ -396,7 +423,7 @@ export class DiveSession {
   }
 
   setTarget(depth: number): void {
-    if (this.aboard || this.inputsLocked) return;
+    if (this.aboard || this.inputsLocked || (this.scripted && !this.replaying)) return;
     this.note('target', depth, true);
     this.control = 'target';
     this.targetDepth = Math.min(this.siteDepth, Math.max(0, depth));
@@ -404,7 +431,7 @@ export class DiveSession {
 
   /** Vertical speed command in m/min, positive when descending. */
   setRate(rate: number): void {
-    if (this.aboard || this.inputsLocked) return;
+    if (this.aboard || this.inputsLocked || (this.scripted && !this.replaying)) return;
     this.note('rate', rate, true);
     this.control = 'rate';
     this.commandRate = Math.min(MAX_DESCENT, Math.max(-MAX_ASCENT, Math.round(rate)));
@@ -424,7 +451,7 @@ export class DiveSession {
   /** Advance the simulation by dt seconds (dt should be ≤ 1 s). */
   step(dt: number): void {
     const prevDepth = this.depth;
-    if (this.script) this.follow(this.script, dt);
+    if (this.script && followedAt(this.script, this.clock)) this.follow(this.script, dt);
     else this.move(dt);
 
     const minutes = dt / 60;
@@ -444,6 +471,7 @@ export class DiveSession {
     const depth = Math.max(0, valueAt(d.depth, t) ?? 0);
     this.velocity = (depth - this.depth) / dt;
     this.depth = this.targetDepth = depth;
+    if (d.ownGear) return; // a drawn profile dived live: the diver's own gear
     this.tank = { ...d.tank };
     this.backGas = { ...d.gases[0] };
     this.decoGases = d.gases.slice(1).map((g, i) => ({ gas: { ...g }, tank: { ...d.tank }, pressure: this.decoGases[i]?.pressure ?? d.tank.fill }));
@@ -707,14 +735,14 @@ export class DiveSession {
   /** The journal of the dive in progress, up to now (null: not diving, or nothing to replay from). */
   openJournal(): ClosedJournal | null {
     if (!this.inDive || !this.journalToken) return null;
-    return { token: this.journalToken, events: [...this.journal], endClock: this.clock };
+    return { token: this.journalToken, events: [...this.journal], endClock: this.clock, script: this.script };
   }
 
   /** The rescue alert stops the simulation: the dive is over for the logbook and the recap, though the diver stays where they are. */
   private interrupt(e: Emergency): void {
     this.interrupted = true;
     this.interruptedEntry = { ...this.currentEntry()!, interrupted: [...e.reasons] };
-    this.lastJournal = { token: this.journalToken, events: [...this.journal], endClock: this.clock };
+    this.lastJournal = { token: this.journalToken, events: [...this.journal], endClock: this.clock, script: this.script };
     this.listeners.forEach((l) => l('interrupt'));
   }
 
@@ -726,13 +754,15 @@ export class DiveSession {
     // The dive ends when the diver surfaced; the trailing surface time is not counted.
     const duration = this.diveTime - this.surfaceTimer;
     this.log.push(this.logEntry(duration, this.profile.filter((p) => p.t <= duration + 5)));
-    if (!this.replaying) this.lastJournal = { token: this.journalToken, events: [...this.journal], endClock: this.clock };
+    if (!this.replaying) this.lastJournal = { token: this.journalToken, events: [...this.journal], endClock: this.clock, script: this.script };
     this.inDive = false;
     // Back on the main tank between dives.
     this.breathing = 0;
     this.lastDiveEnd = this.clock - this.surfaceTimer;
     this.diveTime = duration;
     this.listeners.forEach((l) => l('end'));
+    // A drawn profile dived live ends with its dive (the record keeps it for the replay).
+    if (!this.replaying) this.script = null;
   }
 
   /** Full reset: fresh tissues, as after several days without diving. */
@@ -769,6 +799,7 @@ export class DiveSession {
     this.journalToken = null;
     this.interrupted = false;
     this.interruptedEntry = null;
+    this.script = null;
   }
 
 }

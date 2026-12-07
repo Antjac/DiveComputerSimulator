@@ -1,12 +1,18 @@
-// Drawn profile: points put on a depth / time chart, replayed exactly as drawn (an imposed profile,
-// engine/script.ts) on the computers. The diver does not make the stops the computer asks for: a stop
-// left out of the drawing is a stop missed. Main gas, tank, breathing rate and transmitter: those of the
-// Settings tab. The last profile is kept in the browser.
+// Drawn profile: points put on a depth / time chart, followed exactly as drawn (an imposed profile,
+// engine/script.ts). The diver does not make the stops the computer asks for: a stop left out of the
+// drawing is a stop missed. Two ways: "Replay" plays it on reset computers, outside the logbook (main gas,
+// tank, breathing rate and transmitter of the Settings tab); "Dive this profile" dives it now, from the
+// diver's current state (tissues, gear, gases that can be switched), and the dive goes to the logbook like
+// any other. The last profile is kept in the browser.
 import type { Series } from '../engine/script';
 import { t } from '../i18n';
 import { FT_PER_M, depthLabel, depthUnit, depthVal, imperial, rateLabel } from '../units';
+import { exerciseBusy } from './exercises';
+import { tourRunning } from './guidedTour';
+import { renderControls } from './settings';
 import { startImportedReplay, stopReplay } from './replay';
-import { app, compactMq, session } from './state';
+import { $, app, compactMq, session } from './state';
+import { showTabs } from './tabs';
 
 const STORE = 'divesim.drawnProfile';
 /** Surface time before the dive (s): the computers are switched on at the surface. */
@@ -135,6 +141,51 @@ function render(): void {
     edit.querySelector<HTMLButtonElement>('[data-dp="del"]')!.disabled = selected === pts.length - 1 || pts.length <= 3;
   }
   dlg.querySelector<HTMLButtonElement>('[data-dp="play"]')!.disabled = !playable();
+  const dive = dlg.querySelector<HTMLButtonElement>('[data-dp="dive"]')!;
+  dive.disabled = !playable() || !canDive();
+  dive.title = t(canDive() ? 'dpDiveHelp' : 'dpDiveBusy');
+}
+
+/** A drawn profile can be dived now: at the surface between dives, nothing else going on. */
+const canDive = () => !session.inDive && !session.scripted && !session.emergency && !app.replaying && !exerciseBusy() && !tourRunning();
+
+/** Surface time before the descent of a profile dived live (s). */
+const LIVE_LEAD = 10;
+
+/** Dives the profile now: the diver follows it, the dive goes to the logbook. */
+function dive(): void {
+  if (!playable() || !canDive()) return;
+  dlg?.close();
+  const at = (time: number): number => session.clock + LIVE_LEAD + time;
+  session.followScript({
+    depth: pts.map(([time, d]) => [at(time), d]), gases: [{ ...session.backGas }], tank: { ...session.tank },
+    switches: [], pressure: [], temperature: [], ownGear: true,
+  });
+  app.paused = false;
+  // Phones: the sheet opened for the logbook would hide the dive.
+  if (compactMq.matches) {
+    app.sheetOpen = false;
+    showTabs();
+  }
+  renderControls();
+}
+
+/** Called on every refresh: the banner of a profile dived live, and its button to take back control. */
+export function updateScriptBar(): void {
+  const bar = $('script-bar');
+  const on = session.scripted && !app.replaying;
+  if (bar.hidden === !on) return;
+  bar.hidden = !on;
+  if (on) bar.innerHTML = `<span class="rp-badge">${t('dpTitle')}</span><span class="sb-text">${t('dpLive')}</span><button type="button" class="btn" data-sb="leave">${t('dpLeave')}</button>`;
+}
+
+export function setupDrawProfile(): void {
+  $('script-bar').addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-sb="leave"]')) {
+      session.leaveScript();
+      updateScriptBar();
+    }
+  });
 }
 
 /** Moves point i to (time, depth), kept between its neighbours and on the steps. */
@@ -196,7 +247,8 @@ export function openDrawProfile(): void {
     <div class="button-row">
       <button type="button" class="btn" data-dp="example">${t('dpExample')}</button>
       <span class="rp-gap"></span>
-      <button type="button" class="btn primary" data-dp="play">${t('dpPlay')}</button>
+      <button type="button" class="btn" data-dp="play" title="${t('dpPlayHelp')}">${t('dpPlay')}</button>
+      <button type="button" class="btn primary" data-dp="dive">${t('dpDive')}</button>
       <button type="button" class="btn" data-dp="close">✕</button>
     </div>`;
   const chart = dlg.querySelector<HTMLElement>('.dp-chart')!;
@@ -249,6 +301,7 @@ export function openDrawProfile(): void {
     const act = (e.target as HTMLElement).closest<HTMLElement>('[data-dp]')?.dataset.dp;
     if (act === 'close') dlg?.close();
     else if (act === 'play') play();
+    else if (act === 'dive') dive();
     else if (act === 'del') remove();
     else if (act === 'example') {
       pts = EXAMPLE.map((p) => [...p] as [number, number]);

@@ -81,9 +81,11 @@ function buildRecord(entry: DiveLogEntry): DiveRecord {
   const m = mn90.last;
   // The replay: the state before the descent and the commands given (engine/replay.ts).
   const j = session.lastJournal;
-  const replay = j && j.token ? { start: j.token as DiveState, events: j.events, endClock: j.endClock } : null;
+  const replay = j && j.token ? { start: j.token as DiveState, events: j.events, endClock: j.endClock, ...(j.script ? { script: structuredClone([...j.script]) } : {}) } : null;
   return {
     id: newRecordId(),
+    // A drawn profile is named after it; any dive can be (re)named in the logbook.
+    ...(j?.script ? { name: t('dpTitle') } : {}),
     savedAt: Date.now(),
     entry: {
       ...entry,
@@ -232,7 +234,7 @@ function sheetHtml(r: DiveRecord, chartW = CHART_W): string {
     ? `<section class="rc-sec rc-mn90"><h3>${t('rcMn90')}</h3><p class="rc-help">${t('rcMn90Note')}</p><div class="mn-page rc-mnpage"><div class="mn-card">${mn90Summary(r.mn90.dive, r.mn90.decoGases)}</div></div></section>`
     : '';
   return `<header class="rc-title">
-      <h2>${t('rcTitle')} · ${fill(t('rcDiveN'), { n })}${e.interrupted ? ` <span class="rc-cut">⛔ ${t('rcInterrupted')}</span>` : ''}</h2>
+      <h2>${t('rcTitle')} · ${fill(t('rcDiveN'), { n })}${r.name ? ` · ${esc(r.name)}` : ''}${e.interrupted ? ` <span class="rc-cut">⛔ ${t('rcInterrupted')}</span>` : ''}</h2>
       <p>${esc(date)} · ${esc(r.computer.name)} · ${t('rcAlgo')} : ${esc(r.computer.algorithm)}</p>
     </header>
     <section class="rc-sec"><h3>${t('rcSummary')}</h3><div class="rc-figs">${figs}</div>${settings}</section>

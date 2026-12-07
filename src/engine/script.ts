@@ -17,6 +17,13 @@ export interface ScriptedDive {
   /** Recorded main tank pressure (bar) and water temperature (°C), when the file has them. */
   pressure: Series;
   temperature: Series;
+  /**
+   * A drawn profile dived live (app/drawProfile.ts): only the depth is imposed, the diver keeps their own
+   * gases, tank and breathing rate (and can switch gases with the computer's buttons).
+   */
+  ownGear?: boolean;
+  /** Session clock from which the profile is no longer followed: the diver took back control. */
+  until?: number;
 }
 
 /** Index of the last point at or before `t` (-1: before the first). */
@@ -66,6 +73,11 @@ export function rmvAt(d: ScriptedDive, t: number): number | null {
 
 export function breathedAt(d: ScriptedDive, t: number): number {
   return d.switches[indexAt(d.switches, t)]?.[1] ?? 0;
+}
+
+/** Whether the profile still leads the diver at `t` (not after the diver took back control). */
+export function followedAt(dives: readonly ScriptedDive[] | null, t: number): boolean {
+  return !!dives?.length && t < (dives[dives.length - 1].until ?? Infinity);
 }
 
 /** The dive going on at `t`, or else the last one before it (the first, before them all). */

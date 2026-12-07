@@ -8,6 +8,7 @@ import type { Gas } from '../engine/buhlmann';
 import type { Mn90Dive } from '../engine/mn90';
 import { looksPlain } from '../engine/plainState';
 import type { DiveState } from '../engine/replay';
+import type { ScriptedDive, Series } from '../engine/script';
 import type { DiveLogEntry, EmergencyReason, JournalEvent, ProfileSample, RapidAscent } from '../engine/session';
 
 /** An alert shown by the computer during the dive, with its explanation in both languages. */
@@ -53,10 +54,14 @@ export interface RecReplay {
   events: JournalEvent[];
   /** Session clock when the dive ended. */
   endClock: number;
+  /** A drawn profile dived live (app/drawProfile.ts): the depths the diver followed. */
+  script?: ScriptedDive[];
 }
 
 export interface DiveRecord {
   id: string;
+  /** Name given in the logbook (a drawn profile gets one when it is dived). */
+  name?: string;
   /** When the dive was closed (ms since 1970, the browser's clock: the simulated clock restarts on every page load). */
   savedAt: number;
   entry: DiveLogEntry;
@@ -143,6 +148,19 @@ function write(fn: (store: IDBObjectStore) => void): void {
 export function addRecord(r: DiveRecord): void {
   records.push(r);
   sortRecords();
+  write((s) => s.put(r));
+}
+
+/** Longest name of a dive. */
+export const NAME_MAX = 80;
+
+/** Names dive `id` (an empty name removes it). */
+export function renameRecord(id: string, name: string): void {
+  const r = findRecord(id);
+  if (!r) return;
+  const clean = name.trim().slice(0, NAME_MAX);
+  if (clean) r.name = clean;
+  else delete r.name;
   write((s) => s.put(r));
 }
 
@@ -283,9 +301,28 @@ const EVENT_KINDS = ['target', 'rate', 'gas', 'seabed', 'site', 'rmv', 'heading'
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
+const series = (v: unknown, max: number): Series =>
+  arr(v).slice(0, max).flatMap((p) => (Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) ? [[p[0] as number, p[1] as number] as [number, number]] : []));
+
+/** A drawn profile kept with its dive: only what the simulator writes (depths within 0–200 m). */
+function cleanScript(v: unknown): ScriptedDive[] | undefined {
+  const list = arr(v).slice(0, 4).flatMap((raw): ScriptedDive[] => {
+    if (!isObj(raw)) return [];
+    const depth = series(raw.depth, 2000).map(([t, d]): [number, number] => [t, Math.min(200, Math.max(0, d))]);
+    if (depth.length < 2) return [];
+    const tank = isObj(raw.tank) ? { volume: num(raw.tank.volume, 12), fill: num(raw.tank.fill, 200) } : { volume: 12, fill: 200 };
+    const d: ScriptedDive = { depth, gases: arr(raw.gases).slice(0, 6).map(gas), tank, switches: series(raw.switches, 50), pressure: series(raw.pressure, 20_000), temperature: series(raw.temperature, 20_000) };
+    if (!d.gases.length) d.gases.push(gas(null));
+    if (raw.ownGear === true) d.ownGear = true;
+    if (typeof raw.until === 'number' && Number.isFinite(raw.until)) d.until = raw.until;
+    return [d];
+  });
+  return list.length ? list : undefined;
+}
+
 /** The replay data, or undefined when it is missing or not what the simulator writes. */
 function cleanReplay(v: unknown): RecReplay | undefined {
-  const r = v as { start?: unknown; events?: unknown; endClock?: unknown } | null;
+  const r = v as { start?: unknown; events?: unknown; endClock?: unknown; script?: unknown } | null;
   if (!isObj(r) || !isObj(r.start) || !isObj(r.start.session) || !isObj(r.start.computers) || !Array.isArray(r.events)) return undefined;
   const budget = { n: 400_000 };
   if (!looksPlain(r.start, budget)) return undefined;
@@ -305,7 +342,8 @@ function cleanReplay(v: unknown): RecReplay | undefined {
   const end = num(r.endClock, NaN);
   if (!Number.isFinite(end) || end <= 0) return undefined;
   events.sort((a, b) => a.t - b.t);
-  return { start: { session: r.start.session, computers }, events, endClock: end };
+  const script = cleanScript(r.script);
+  return { start: { session: r.start.session, computers }, events, endClock: end, ...(script ? { script } : {}) };
 }
 
 /** A well-formed record from what was read back, or null. */
@@ -336,8 +374,10 @@ function cleanRecord(v: unknown): DiveRecord | null {
   };
   const cut = arr(e.interrupted).filter((x): x is EmergencyReason => x === 'OUT_OF_AIR' || x === 'RAPID_ASCENT' || x === 'MISSED_DECO');
   if (cut.length) entry.interrupted = cut;
+  const name = str(r.name)?.trim().slice(0, NAME_MAX);
   return {
     id: r.id.slice(0, 100),
+    ...(name ? { name } : {}),
     savedAt: num(r.savedAt),
     entry,
     computer: {

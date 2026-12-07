@@ -1,6 +1,11 @@
 /* Replay of a closed dive (app/replay.ts): the bar under the time controls, and what the replay switches off. */
 .replay-bar { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid #ffd34d; }
 .replay-bar[hidden] { display: none; }
+/* A drawn profile dived live (app/drawProfile.ts). */
+.script-bar { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; border: 1px solid var(--accent); }
+.script-bar[hidden] { display: none; }
+.script-bar .sb-text { flex: 1; min-width: 12em; color: var(--ink-2); font-size: 12px; }
+.script-bar .rp-badge { background: var(--accent); }
 .rp-head, .rp-ctl, .rp-seek { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .rp-gap { flex: 1; }
 .rp-badge {
@@ -41,3 +46,9 @@ body.replaying .scene-top,
 body.replaying .scene-hint,
 body.replaying .boat-offer { display: none !important; }
 body.replaying #scene-panel { box-shadow: inset 0 0 0 2px #ffd34d; }
+/* Phones: the badge and the button only. */
+@media (max-width: 640px) {
+  .script-bar { padding: 4px 6px; flex-wrap: nowrap; }
+  .script-bar .sb-text { display: none; }
+  .script-bar .btn { margin-left: auto; min-height: 32px; font-size: 12px; }
+}

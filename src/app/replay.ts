@@ -53,6 +53,8 @@ interface Run {
   from: number;
   /** Imported dive shown on the file's own computer: the one to come back to. */
   restore?: typeof app.active;
+  /** The drawn profile the live dive follows (the state captured leaves it out): put back on leaving. */
+  liveScript: typeof session.script;
 }
 
 let run: Run | null = null;
@@ -104,12 +106,14 @@ export function startReplay(id: string, fromRecap = true): void {
   const liveRunning = fromRecap ? closeRecapForReplay() : !app.paused;
   const liveState = captureState(session, computers);
   const view = app.view;
-  const rp = new Replayer(session, computers, rec.replay.start, rec.replay.events, rec.replay.endClock);
+  const liveScript = session.script;
+  const rp = new Replayer(session, computers, rec.replay.start, rec.replay.events, rec.replay.endClock, undefined, rec.replay.script ?? null);
   const speed = app.speed;
   app.selectedDive = rec.id;
   app.speed = START_SPEED;
   app.paused = false;
-  begin({ rp, rec, liveState, liveRunning, speed, view, ongoing: false, playing: false, fromRecap, target: rp.pos, from: 0 });
+  const shown: ReplayedDive = rec.name ? { ...rec, title: `${t('rcDiveN').replace('{n}', String(rec.entry.number))} · ${rec.name}` } : rec;
+  begin({ rp, rec: shown, liveState, liveRunning, speed, view, ongoing: false, playing: false, fromRecap, target: rp.pos, from: 0, liveScript });
 }
 
 /** From the pause: the dive in progress is replayed from its start, at the moment it was paused. */
@@ -119,8 +123,9 @@ export function startLiveReplay(): void {
   if (!j || !entry || !canReplayLive()) return;
   const liveState = captureState(session, computers);
   const rec: ReplayedDive = { id: 'live', entry, alerts: diveAlerts(session.diveStart) };
-  const rp = new Replayer(session, computers, j.token as DiveState, j.events, j.endClock, liveState);
-  begin({ rp, rec, liveState, liveRunning: false, speed: app.speed, view: app.view, ongoing: true, playing: false, fromRecap: false, target: rp.pos, from: 0 });
+  const liveScript = session.script;
+  const rp = new Replayer(session, computers, j.token as DiveState, j.events, j.endClock, liveState, j.script ?? null);
+  begin({ rp, rec, liveState, liveRunning: false, speed: app.speed, view: app.view, ongoing: true, playing: false, fromRecap: false, target: rp.pos, from: 0, liveScript });
 }
 
 /** What the bar and the profile need of an imported dive, from its samples (no simulation). */
@@ -153,6 +158,7 @@ export function startImportedReplay(
   const liveState = captureState(session, computers);
   const liveRunning = !app.paused;
   const view = app.view;
+  const liveScript = session.script;
   const last = dives[dives.length - 1];
   session.reset();
   session.siteDepth = Math.ceil(Math.max(...dives.flatMap((d) => d.depth.map((p) => p[1])))) + 3;
@@ -179,7 +185,7 @@ export function startImportedReplay(
     app.sheetOpen = false;
     showTabs();
   }
-  begin({ rp, rec, liveState, liveRunning, speed, view, ongoing: false, playing: false, fromRecap: false, target: rp.pos, from, restore });
+  begin({ rp, rec, liveState, liveRunning, speed, view, ongoing: false, playing: false, fromRecap: false, target: rp.pos, from, restore, liveScript });
 }
 
 /**
@@ -192,6 +198,7 @@ export function stopReplay(reopen = true, resume = false): void {
   run = null;
   r.rp.stop();
   restoreState(session, computers, r.liveState);
+  session.script = r.liveScript;
   app.replaying = false;
   if (r.restore) {
     app.active = r.restore;
