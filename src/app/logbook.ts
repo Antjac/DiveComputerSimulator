@@ -11,6 +11,7 @@ import { savePrefs } from './prefs';
 import { openRecap } from './recap';
 import { refresh } from './render';
 import { startReplay } from './replay';
+import { openDrawProfile } from './drawProfile';
 import { openSubsurface } from './subsurface';
 import { $, app } from './state';
 
@@ -32,6 +33,7 @@ export function renderLog(): void {
       <button type="button" class="btn small" data-backup="export" title="${t('logExportHelp')}">${icon('download')}${t('logExportShort')}</button>
       <button type="button" class="btn small" data-backup="import" title="${t('logImportHelp')}">${icon('upload')}${t('logImport')}</button>
       <button type="button" class="btn small ${confirmClear ? 'danger' : ''}" data-log-act="clear" title="${t('logClear')}" ${list.length ? '' : 'disabled'}>${icon('trash')}${t(confirmClear ? 'logClearConfirm' : 'logClearShort')}</button>
+      <button type="button" class="btn small" data-log-act="draw" title="${t('dpHelpShort')}">${icon('profile')}${t('dpOpen')}</button>
       <button type="button" class="btn small" data-log-act="ssrf" title="${t('ssHelp')}">${icon('replay')}Subsurface… <span class="ss-badge">${t('ssBadge')}</span></button>
       <label class="log-auto"><input type="checkbox" data-log-act="auto" ${app.recapAuto ? 'checked' : ''}> ${t('logAuto')}</label>
     </div>
@@ -81,6 +83,7 @@ export function setupLogbook(): void {
     }
     const act = target.closest<HTMLElement>('[data-log-act]')?.dataset.logAct;
     if (act === 'ssrf') return openSubsurface();
+    if (act === 'draw') return openDrawProfile();
     if (act === 'clear') {
       if (confirmClear) {
         window.clearTimeout(confirmClear);

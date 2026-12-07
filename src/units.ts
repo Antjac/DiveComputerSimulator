@@ -2,7 +2,7 @@
 
 export type UnitSystem = 'metric' | 'imperial';
 
-const FT_PER_M = 3.28084;
+export const FT_PER_M = 3.28084;
 const PSI_PER_BAR = 14.5038;
 const L_PER_CUFT = 28.3168;
 

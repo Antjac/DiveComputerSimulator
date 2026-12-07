@@ -8,6 +8,8 @@ const PATHS = {
   /** Sheet with lines: a report (the dive recap). */
   recap: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h7M9 16h7"/>',
   /** Anticlockwise arrow around a play triangle: replay a dive. */
+  /** A dive profile drawn through points: draw a profile. */
+  profile: '<path d="M3 5h3l4 9h6l2-4h3"/><circle cx="10" cy="14" r="1.6"/><circle cx="16" cy="14" r="1.6"/>',
   replay: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M10 9v6l5-3z"/>',
   /** Printer. */
   print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',

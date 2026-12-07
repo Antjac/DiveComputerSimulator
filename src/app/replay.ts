@@ -24,8 +24,9 @@ export type ReplayedDive = Pick<DiveRecord, 'id' | 'entry' | 'alerts'> & {
   /** An imported dive has its own heading and warning. */
   title?: string;
   note?: string;
-  /** Imported dive: chooses another one of the file. */
+  /** Imported dive: chooses another one of the file (drawn profile: edits it), with this button label. */
   another?: () => void;
+  anotherLabel?: string;
 };
 
 interface Run {
@@ -141,10 +142,11 @@ let pristine: DiveState['computers'] = {};
 /**
  * Replays an imported dive, the last of `dives` (the earlier ones load the tissues and the computers
  * first), on fresh computers with their current settings. `computer`: the one to show it on, if simulated.
+ * `transmitter`: whether the computers get the tank pressure (by default: when it is recorded).
  */
 export function startImportedReplay(
   dives: readonly ScriptedDive[],
-  { number, ...about }: { number: number; title: string; note: string; another: () => void },
+  { number, transmitter, ...about }: { number: number; title: string; note: string; another: () => void; anotherLabel?: string; transmitter?: boolean },
   computer?: typeof app.active,
 ): void {
   if (!canReplay()) return;
@@ -155,7 +157,7 @@ export function startImportedReplay(
   session.reset();
   session.siteDepth = Math.ceil(Math.max(...dives.flatMap((d) => d.depth.map((p) => p[1])))) + 3;
   session.tank = { ...last.tank };
-  session.transmitterOn = last.pressure.length > 0;
+  session.transmitterOn = transmitter ?? last.pressure.length > 0;
   session.refillTank();
   const start = captureState(session, computers);
   for (const c of computers) start.computers[c.id] = { ...pristine[c.id], settings: liveState.computers[c.id].settings };
@@ -250,7 +252,7 @@ function barHtml(rec: ReplayedDive, rp: Replayer, ongoing: boolean, from: number
       <span class="rp-badge" title="${t('rpNote')}">${t('rpBadge')}</span>
       <span class="rp-title">${rec.title ?? (ongoing ? t('rpOngoing') : t('rcDiveN').replace('{n}', String(n)))}</span>
       <span class="rp-gap"></span>
-      ${rec.another ? `<button type="button" class="btn" data-rp="another">${t('ssAnother')}</button>` : ''}
+      ${rec.another ? `<button type="button" class="btn" data-rp="another">${rec.anotherLabel ?? t('ssAnother')}</button>` : ''}
       ${ongoing ? `<button type="button" class="btn primary" data-rp="resume" title="${t('rpResume')}" aria-label="${t('rpResume')}">▶<span class="lbl"> ${t('rpResume')}</span><span class="lbl-s"> ${t('rpResumeShort')}</span></button>` : ''}
       <button type="button" class="btn" data-rp="exit" title="${t('rpExit')}" aria-label="${t('rpExit')}">✕<span class="lbl"> ${t('rpExit')}</span></button>
     </div>

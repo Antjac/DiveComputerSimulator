@@ -47,8 +47,8 @@ const dict = {
   sheetShrink: { fr: 'Réduire le panneau', en: 'Shrink the panel' },
   tourInMenu: { fr: 'Ce réglage est dans le menu <b>⋯</b>.', en: 'This setting is in the <b>⋯</b> menu.' },
   tourEndPhoneB: {
-    fr: 'Relancez cette visite à tout moment depuis le menu <b>⋯</b>, où « À propos » détaille les modèles simulés et leurs limites. Rappel : outil pédagogique, jamais pour planifier une vraie plongée.',
-    en: 'Replay this tour at any time from the <b>⋯</b> menu, where “About” details the simulated models and their limits. Reminder: educational tool, never for planning a real dive.',
+    fr: 'L’aide, dans le menu <b>⋯</b>, permet de relancer cette visite ; « À propos », au même endroit, détaille les modèles simulés et leurs limites. Rappel : outil pédagogique, jamais pour planifier une vraie plongée.',
+    en: 'The help, in the <b>⋯</b> menu, lets you replay this tour; “About”, in the same place, details the simulated models and their limits. Reminder: educational tool, never for planning a real dive.',
   },
   view3dError: { fr: 'Vue 3D indisponible (WebGL non pris en charge)', en: '3D view unavailable (WebGL not supported)' },
   updReady: { fr: 'Une nouvelle version du simulateur est disponible.', en: 'A new version of the simulator is available.' },
@@ -287,6 +287,25 @@ const dict = {
     fr: 'Tu ne peux plus manœuvrer le plongeur. Tu peux changer d’ordinateur (onglet Réglages) et utiliser ses boutons ; ceux que tu avais pressés pendant la plongée ne sont pas rejoués. Clique ou fais glisser sur le profil pour aller à un instant.',
     en: 'The diver can no longer be steered. You can switch computers (Settings tab) and use their buttons; the buttons pressed during the dive are not replayed. Click or drag on the profile to go to a moment.',
   },
+  // Drawn profile (app/drawProfile.ts).
+  dpOpen: { fr: 'Dessiner un profil…', en: 'Draw a profile…' },
+  dpHelpShort: { fr: 'Dessiner un profil de plongée point par point et le rejouer tel quel sur les ordinateurs', en: 'Draw a dive profile point by point and replay it as drawn on the computers' },
+  dpTitle: { fr: 'Profil dessiné', en: 'Drawn profile' },
+  dpHelp: {
+    fr: 'Touche le graphique pour ajouter un point, fais glisser un point pour le déplacer (pas de 15 s et 0,5 m). Le profil se termine en surface. Il est conservé dans le navigateur.',
+    en: 'Tap the chart to add a point, drag a point to move it (steps of 15 s and 0.5 m). The profile ends at the surface. It is kept in the browser.',
+  },
+  dpNote: {
+    fr: 'Le profil est rejoué tel quel : le plongeur ne fait pas les paliers que l’ordinateur demande, un palier absent du dessin est un palier manqué. Gaz principal, bloc, consommation et émetteur : ceux de l’onglet Réglages. Ce n’est pas un outil de planification.',
+    en: 'The profile is replayed as drawn: the diver does not make the stops the computer asks for, a stop missing from the drawing is a missed stop. Main gas, tank, breathing rate and transmitter: those of the Settings tab. It is not a planning tool.',
+  },
+  dpTime: { fr: 'Temps', en: 'Time' },
+  dpDepth: { fr: 'Profondeur', en: 'Depth' },
+  dpDelete: { fr: 'Supprimer le point', en: 'Delete the point' },
+  dpExample: { fr: 'Exemple', en: 'Example' },
+  dpPlay: { fr: 'Rejouer', en: 'Replay' },
+  dpEdit: { fr: 'Modifier le profil…', en: 'Edit the profile…' },
+  dpFast: { fr: 'remontée à plus de {r} (en orange)', en: 'ascent faster than {r} (in orange)' },
   // Imported Subsurface dives (app/subsurface.ts).
   ssHelp: { fr: 'Revoir une plongée d’un fichier Subsurface (.ssrf), fonction en test. Le fichier est lu dans le navigateur, rien n’est envoyé.', en: 'Replay a dive from a Subsurface file (.ssrf), experimental. The file is read in the browser, nothing is sent.' },
   ssBadge: { fr: 'en test', en: 'beta' },
@@ -536,8 +555,8 @@ const dict = {
   },
   tourLogT: { fr: 'Carnet', en: 'Logbook' },
   tourLogB: {
-    fr: 'Chaque plongée terminée y est enregistrée. Sur grand écran, cliquez sur une plongée pour revoir son profil. Les tissus restent chargés : la plongée suivante est une successive. Le bouton « Subsurface » (en test) rejoue une plongée de votre propre carnet Subsurface.',
-    en: 'Every completed dive is saved here. On a large screen, click a dive to see its profile again. Tissues stay loaded: the next dive is a repetitive dive. The “Subsurface” button (beta) replays a dive from your own Subsurface logbook.',
+    fr: 'Chaque plongée terminée y est enregistrée. Sur grand écran, cliquez sur une plongée pour revoir son profil. Les tissus restent chargés : la plongée suivante est une successive. Le bouton « Dessiner un profil » rejoue un profil tracé point par point ; le bouton « Subsurface » (en test) rejoue une plongée de votre propre carnet Subsurface.',
+    en: 'Every completed dive is saved here. On a large screen, click a dive to see its profile again. Tissues stay loaded: the next dive is a repetitive dive. The “Draw a profile” button replays a profile drawn point by point; the “Subsurface” button (beta) replays a dive from your own Subsurface logbook.',
   },
   tourExercisesT: { fr: 'Exercices', en: 'Exercises' },
   tourExercisesB: {
@@ -546,8 +565,8 @@ const dict = {
   },
   tourEndT: { fr: 'À vous de plonger !', en: 'Your turn to dive!' },
   tourEndB: {
-    fr: 'Relancez cette visite à tout moment avec ce bouton. Le bouton « À propos », en haut à droite, détaille les modèles simulés et leurs limites. Rappel : outil pédagogique, jamais pour planifier une vraie plongée.',
-    en: 'Replay this tour at any time with this button. The “About” button, top right, details the simulated models and their limits. Reminder: educational tool, never for planning a real dive.',
+    fr: 'Ce bouton ouvre l’aide, d’où vous pouvez relancer cette visite. Le bouton « À propos », en haut à droite, détaille les modèles simulés et leurs limites. Rappel : outil pédagogique, jamais pour planifier une vraie plongée.',
+    en: 'This button opens the help, from which you can replay this tour. The “About” button, top right, details the simulated models and their limits. Reminder: educational tool, never for planning a real dive.',
   },
   about: { fr: 'À propos', en: 'About' },
   /** Install button (app/install.ts): Android / Chrome prompt, or the steps to follow on iPhone / iPad. */
@@ -581,11 +600,6 @@ const dict = {
   aboutModelsNote: {
     fr: 'Les algorithmes propriétaires (RGBM, ZH-L16 ADT MB, Pelagic Z+) ne sont pas publiés : ils sont approchés à partir de Bühlmann ZHL-16C (facteurs de gradient, tissus qui dégazent plus lentement qu’ils ne se chargent, pénalités des plongées successives), calibrés sur trois sortes de sources : les tables de temps sans palier des manuels ; les mesures faites en caisson sur les appareils réels par Deeply Safe Labs (fr.deeplysafelabs.com : Scubapro G2 et Luna 2.0, Mares Quad Air, Aqua Lung i100 et i300C pour Pelagic Z+ ; Shearwater Perdix 2 et Garmin Descent MK2 pour vérifier les modèles Bühlmann) ; les comparaisons de planificateurs publiées par divetable.info (Scubapro G2). Les sources, le calage obtenu et les écarts restants de chaque modèle sont dans « Détails de la simulation » (onglet Réglages). L’Aqualung i330R annonce Bühlmann ZHL-16C + GF mais s’en écarte d’une façon non documentée : il est simulé avec ses facteurs de gradient publiés, marqué ≈. De même, l’Azoth Systems Odyssey majore les plongées successives d’une façon non publiée, non simulée ici. Même quand l’algorithme est public (✓), l’appareil réel peut s’en écarter (arrondis, hypothèses de calcul, marges non documentées, firmware) : des écarts de quelques minutes sur les paliers sont normaux ; un écart constaté et documenté fait passer le modèle en ≈. Les écrans et les règles (alarmes, paliers, verrouillages…) s’inspirent des manuels utilisateurs publics de chaque modèle, sans les reproduire : disposition, couleurs, polices, textes, menus, comportements et valeurs peuvent différer, et seule une partie des fonctions est simulée. Le manuel officiel et l’appareil réel font foi.',
     en: 'Proprietary algorithms (RGBM, ZH-L16 ADT MB, Pelagic Z+) are unpublished: they are approximated from Bühlmann ZHL-16C (gradient factors, tissues off-gassing more slowly than they load, repetitive-dive penalties), calibrated on three kinds of sources: the no-stop time tables of the manuals; the chamber measurements made on the real computers by Deeply Safe Labs (fr.deeplysafelabs.com: Scubapro G2 and Luna 2.0, Mares Quad Air, Aqua Lung i100 and i300C for Pelagic Z+; Shearwater Perdix 2 and Garmin Descent MK2 to check the Bühlmann models); the planner comparisons published by divetable.info (Scubapro G2). The sources, the fit obtained and the remaining gaps of each model are in “Simulation details” (Settings tab). The Aqualung i330R states Bühlmann ZHL-16C + GF but departs from it in an undocumented way: it runs with its published gradient factors, marked ≈. Likewise, the Azoth Systems Odyssey adds an unpublished penalty to repetitive dives, not simulated here. Even when the algorithm is public (✓), the real device may depart from it (rounding, calculation assumptions, undocumented margins, firmware): stops differing by a few minutes are normal; a gap observed and documented moves the model to ≈. Displays and rules (alarms, stops, lockouts…) are inspired by each model’s public user manual without reproducing it: layout, colours, fonts, texts, menus, behaviour and values may differ, and only part of the features are simulated. The official manual and the real device prevail.',
-  },
-  aboutSsTitle: { fr: 'Revoir ses plongées Subsurface (fonction en test)', en: 'Replaying your Subsurface dives (experimental)' },
-  aboutSs: {
-    fr: 'Dans l’onglet Carnet, le bouton « Subsurface » ouvre un fichier .ssrf et rejoue la plongée choisie, avec l’ordinateur qui l’a enregistrée s’il est simulé (ses réglages ne sont pas dans le fichier). Le fichier est lu dans le navigateur, rien n’est envoyé. Le résultat est le calcul du simulateur, et non ce que votre ordinateur a affiché. Le temps restant sur la bouteille (RBT) n’a été comparé que sur les plongées d’un seul Scubapro G2, et la décompression pas du tout sur des plongées réelles. Les essais en caisson du G2 montrent des paliers simulés parfois plus courts que les siens en plongées successives. L’adaptation de la décompression à l’effort n’est pas simulée.',
-    en: 'In the Logbook tab, the “Subsurface” button opens a .ssrf file and replays the chosen dive, on the computer that recorded it if it is simulated (its settings are not in the file). The file is read in the browser, nothing is sent. The result is the simulator’s calculation, not what your computer showed. The remaining bottom time (RBT) has only been compared on the dives of a single Scubapro G2, and decompression not at all on real dives. The G2 chamber tests show simulated stops sometimes shorter than its own on repetitive dives. The adaptation of decompression to workload is not simulated.',
   },
   aboutBrandsTitle: { fr: 'Marques et affiliation', en: 'Trademarks and affiliation' },
   aboutBrands: {
@@ -763,13 +777,87 @@ const dict = {
     en: 'Check that the computer computes with the gas actually breathed: the stops get longer without the deco gas. Keep enough main gas to complete them.',
   },
   help: { fr: 'Aide', en: 'Help' },
+  // Help window (app/help.ts): one section per feature, HTML allowed.
+  hIntro: {
+    fr: 'Pour découvrir l’interface pas à pas, suivez la visite guidée. Les rubriques ci-dessous détaillent chaque fonction. Les conditions d’utilisation, les modèles simulés et le contact sont dans « À propos ».',
+    en: 'To discover the interface step by step, take the guided tour. The sections below detail each feature. The terms of use, the simulated models and the contact are in “About”.',
+  },
+  hTour: { fr: 'Lancer la visite guidée', en: 'Start the guided tour' },
+  hContents: { fr: 'Sommaire', en: 'Contents' },
+  hStartT: { fr: 'Premiers pas', en: 'Getting started' },
+  hStartB: {
+    fr: '<p>Le simulateur montre comment des ordinateurs de plongée réagissent à une même plongée. Le temps s’écoule en continu. Touchez ou cliquez dans la colonne d’eau pour choisir une profondeur : le plongeur s’y rend à une vitesse réaliste, puis s’y stabilise. Après 3 minutes en surface, la plongée est terminée et enregistrée dans le carnet ; les tissus restent chargés, la plongée suivante est une successive.</p><p>L’ordinateur se choisit dans la liste en haut, à tout moment, même sous l’eau : tous suivent la même plongée. <b>✓</b> : algorithme public (Bühlmann + facteurs de gradient) ; <b>≈</b> : algorithme propriétaire, approché. Outil pédagogique : jamais pour planifier une vraie plongée.</p>',
+    en: '<p>The simulator shows how dive computers react to the same dive. Time runs continuously. Tap or click in the water column to pick a depth: the diver goes there at a realistic speed, then stays there. After 3 minutes at the surface the dive ends and is saved to the logbook; tissues stay loaded, so the next dive is a repetitive dive.</p><p>Pick the computer in the list at the top, at any time, even underwater: they all follow the same dive. <b>✓</b>: public algorithm (Bühlmann + gradient factors); <b>≈</b>: proprietary algorithm, approximated. Educational tool: never for planning a real dive.</p>',
+  },
+  hControlsT: { fr: 'Commandes et clavier', en: 'Controls and keyboard' },
+  hControlsB: {
+    fr: '<ul><li><b>Profondeur</b> : toucher, cliquer ou glisser dans l’eau, ou la molette.</li><li><b>Vitesse</b> : boutons « monter » et « descendre » (signes de plongée) ou flèches <kbd>↑</kbd> <kbd>↓</kbd>, par pas de 1 m/min ; « stabiliser », <kbd>0</kbd> ou <kbd>Entrée</kbd> pour rester à ce niveau. Une remontée trop rapide déclenche l’alarme de l’ordinateur.</li><li><b>Temps</b> : pause (<kbd>Espace</kbd>) et vitesse de ×1 à ×300 (<kbd>+</kbd> <kbd>−</kbd>), dans la barre sous la colonne d’eau.</li><li><b>Grand écran</b> : glissez les bords entre les volets pour les redimensionner, double-clic pour revenir à la taille par défaut.</li></ul>',
+    en: '<ul><li><b>Depth</b>: tap, click or drag in the water, or use the mouse wheel.</li><li><b>Speed</b>: the “go up” and “go down” buttons (diving hand signals) or the <kbd>↑</kbd> <kbd>↓</kbd> keys, in 1 m/min steps; “level off”, <kbd>0</kbd> or <kbd>Enter</kbd> to stay at this depth. Ascending too fast triggers the computer’s alarm.</li><li><b>Time</b>: pause (<kbd>Space</kbd>) and speed from ×1 to ×300 (<kbd>+</kbd> <kbd>−</kbd>), in the bar under the water column.</li><li><b>Large screen</b>: drag the edges between the panes to resize them, double-click to go back to the default size.</li></ul>',
+  },
+  hDeviceT: { fr: 'L’ordinateur', en: 'The computer' },
+  hDeviceB: {
+    fr: '<p>Ses boutons se cliquent ; maintenez-les pour un appui long quand le modèle en a un. Au survol, une infobulle donne la fonction réelle du bouton en plongée, d’après le manuel, et ce qui n’est pas simulé ; un bouton grisé n’a aucune fonction simulée (💬 affiche ou masque ces infobulles). Le manomètre à côté s’ouvre d’un toucher en fenêtre flottante, que l’on peut déplacer et redimensionner.</p><p>« ⓘ Détails de la simulation » (onglet Réglages) dit ce qui est simulé d’après le manuel, ce qui est supposé et ce qui ne l’est pas.</p>',
+    en: '<p>Its buttons can be clicked; hold them for a long press when the model has one. On hover, a tooltip gives the button’s real function during the dive, from the manual, and what is not simulated; a greyed-out button has no simulated function (💬 shows or hides these tooltips). The pressure gauge beside it opens with a tap as a floating window that can be moved and resized.</p><p>“ⓘ Simulation details” (Settings tab) tells what is simulated from the manual, what is assumed and what is not simulated.</p>',
+  },
+  hAlertsT: { fr: 'Alertes et sons', en: 'Alerts and sounds' },
+  hAlertsB: {
+    fr: '<p><b>🎓</b> explique les alertes : une bulle dit ce qui se passe et ce qu’il faut faire. Le bouton passe de « bulles » à « bulles + pause » (la simulation s’arrête sur les alertes graves), puis à « désactivé ». Sur le profil, des triangles marquent les alertes de l’ordinateur : cliquez-en un pour son explication.</p><p><b>🔇 / 🔊</b> coupe ou active les sons des alarmes, joués comme le décrit le manuel de chaque modèle (bips, vibrations). Les alertes réglables sur l’appareil (profondeur, durée, réserve…) sont dans Réglages avancés › Réglage des alertes.</p>',
+    en: '<p><b>🎓</b> explains alerts: a bubble says what is happening and what to do. The button switches from “bubbles” to “bubbles + pause” (the simulation stops on serious alerts), then to “off”. On the profile, triangles mark the computer’s alerts: click one for its explanation.</p><p><b>🔇 / 🔊</b> mutes or turns on alarm sounds, played as each model’s manual describes them (beeps, vibrations). The alerts that can be set on the device (depth, time, reserve…) are in Advanced settings › Alert settings.</p>',
+  },
+  hTabsT: { fr: 'Les onglets', en: 'The tabs' },
+  hTabsB: {
+    fr: '<ul><li><b>Réglages</b> : fond du site, réglages de l’ordinateur, gaz (modifiable en surface), alerte secours ; dans les réglages avancés, unités, bloc, consommation, gaz de déco, émetteur et alertes de l’ordinateur. En bas, « Intervalle surface +1 h » et « Réinitialiser » (tissus remis à zéro).</li><li><b>Comparer</b> : NDL, palier, durée de remontée et autonomie de tous les ordinateurs côte à côte, et la lecture des tables MN90 ; un clic sur une ligne passe sur cet ordinateur.</li><li><b>Tissus</b> : la saturation des 16 compartiments du modèle de Bühlmann (GF99, SurfGF).</li><li><b>Carnet</b> et <b>Exercices</b> : voir plus bas.</li></ul>',
+    en: '<ul><li><b>Settings</b>: site depth, computer settings, gas (can be changed at the surface), rescue alert; in the advanced settings, units, tank, breathing rate, deco gases, transmitter and the computer’s alerts. At the bottom, “Surface interval +1 h” and “Reset” (tissues cleared).</li><li><b>Compare</b>: NDL, stop, time to surface and gas time of every computer side by side, and the MN90 tables reading; click a row to switch to that computer.</li><li><b>Tissues</b>: the loading of the 16 compartments of the Bühlmann model (GF99, SurfGF).</li><li><b>Logbook</b> and <b>Exercises</b>: see below.</li></ul>',
+  },
+  hSurfaceT: { fr: 'Surface et plongées successives', en: 'Surface and repetitive dives' },
+  hSurfaceB: {
+    fr: '<p>Le bloc n’est pas rempli tout seul. En surface au cours d’une plongée, un bateau propose trois choix : <b>Pause à bord</b> (de 15 min à 4 h, puis un bloc plein ; la descente suivante est une nouvelle plongée), <b>Repartir avec un bloc plein</b> (redescendre dans les 3 minutes poursuit la même plongée) ou <b>Continuer avec ce bloc</b>. Le carnet indique le type de chaque plongée : consécutive (moins de 15 min d’intervalle), successive (moins de 12 h) ou simple.</p>',
+    en: '<p>The tank is not refilled by itself. At the surface during a dive, a boat offers three choices: <b>Break on board</b> (15 min to 4 h, then a full tank; the next descent is a new dive), <b>Go again with a full tank</b> (going back down within 3 minutes carries on the same dive) or <b>Carry on with this tank</b>. The logbook shows each dive’s type: consecutive (under 15 min interval), repetitive (under 12 h) or single.</p>',
+  },
+  hGasT: { fr: 'Plusieurs gaz', en: 'Several gases' },
+  hGasB: {
+    fr: '<p>Les réglages avancés permettent d’emporter jusqu’à deux gaz de décompression (nitrox de 40 à 80 % ou oxygène) en blocs relais. On change de gaz avec les boutons de l’ordinateur affiché, selon la procédure de son manuel ; le changement vaut pour tous les ordinateurs comparés. Seuls les ordinateurs multigaz en tiennent compte, certains après activation d’une option dans leurs réglages.</p>',
+    en: '<p>The advanced settings let you carry up to two decompression gases (nitrox from 40 to 80 % or oxygen) in stage tanks. Gases are switched with the buttons of the computer shown, following its manual’s procedure; the switch applies to every computer compared. Only multi-gas computers take them into account, some once an option is turned on in their settings.</p>',
+  },
+  hLogT: { fr: 'Carnet, récapitulatif et replay', en: 'Logbook, recap and replay' },
+  hLogB: {
+    fr: '<p>Chaque plongée terminée est enregistrée dans le navigateur. Le <b>récapitulatif</b>, ouvert à la fin de la plongée ou par le bouton en bout de ligne, la résume sur une fiche imprimable, avec l’écran de l’ordinateur à chaque alerte.</p><p>Le bouton <b>replay</b> rejoue une plongée sur n’importe quel ordinateur ; mettre en pause sous l’eau rejoue aussi la plongée en cours. Dans le replay : <kbd>←</kbd> <kbd>→</kbd> pour 10 s (avec <kbd>Maj</kbd> : 1 min), <kbd>Début</kbd> <kbd>Fin</kbd>, alerte précédente ou suivante, clic sur le profil pour aller à un instant, <kbd>Échap</kbd> pour quitter.</p><p><b>Exporter</b> enregistre le carnet, la configuration et les exercices réussis dans un fichier ; <b>Importer…</b> les reprend dans un autre navigateur.</p>',
+    en: '<p>Every completed dive is saved in the browser. The <b>recap</b>, opened at the end of the dive or with the button at the end of its row, sums it up on a printable sheet, with the computer’s display at each alert.</p><p>The <b>replay</b> button plays a dive again on any computer; pausing underwater also replays the dive in progress. In the replay: <kbd>←</kbd> <kbd>→</kbd> for 10 s (with <kbd>Shift</kbd>: 1 min), <kbd>Home</kbd> <kbd>End</kbd>, previous or next alert, click on the profile to go to a moment, <kbd>Esc</kbd> to leave.</p><p><b>Export</b> saves the logbook, the configuration and the passed exercises to a file; <b>Import…</b> brings them into another browser.</p>',
+  },
+  hDrawT: { fr: 'Dessiner un profil', en: 'Drawing a profile' },
+  hDrawB: {
+    fr: '<p>Carnet › <b>Dessiner un profil…</b> : placez des points sur un graphique profondeur / temps (toucher pour ajouter, glisser pour déplacer, ou saisir les valeurs du point choisi), puis <b>Rejouer</b>. Le profil est rejoué tel quel sur les ordinateurs : un palier absent du dessin est un palier manqué. Changez d’ordinateur pendant le replay pour comparer leurs réactions au même profil. Gaz principal, bloc, consommation et émetteur sont ceux des Réglages. Ce n’est pas un outil de planification.</p>',
+    en: '<p>Logbook › <b>Draw a profile…</b>: place points on a depth / time chart (tap to add, drag to move, or type the values of the selected point), then <b>Replay</b>. The profile is replayed as drawn on the computers: a stop missing from the drawing is a missed stop. Switch computers during the replay to compare how they react to the same profile. Main gas, tank, breathing rate and transmitter are those of the Settings. It is not a planning tool.</p>',
+  },
+  hSsT: { fr: 'Revoir ses plongées Subsurface (fonction en test)', en: 'Replaying your Subsurface dives (experimental)' },
+  hSsB: {
+    fr: '<p>Carnet › <b>Subsurface…</b> ouvre un fichier .ssrf et rejoue la plongée choisie, avec l’ordinateur qui l’a enregistrée s’il est simulé (ses réglages ne sont pas dans le fichier : vérifiez-les). Le fichier est lu dans le navigateur, rien n’est envoyé.</p><p>Le résultat est le calcul du simulateur, et non ce que votre ordinateur a affiché. Le temps restant sur la bouteille (RBT) n’a été comparé que sur les plongées d’un seul Scubapro G2, et la décompression pas du tout sur des plongées réelles. Les essais en caisson du G2 montrent des paliers simulés parfois plus courts que les siens en plongées successives. L’adaptation de la décompression à l’effort n’est pas simulée.</p>',
+    en: '<p>Logbook › <b>Subsurface…</b> opens a .ssrf file and replays the chosen dive, on the computer that recorded it if it is simulated (its settings are not in the file: check them). The file is read in the browser, nothing is sent.</p><p>The result is the simulator’s calculation, not what your computer showed. The remaining bottom time (RBT) has only been compared on the dives of a single Scubapro G2, and decompression not at all on real dives. The G2 chamber tests show simulated stops sometimes shorter than its own on repetitive dives. The adaptation of decompression to workload is not simulated.</p>',
+  },
+  hExT: { fr: 'Exercices', en: 'Exercises' },
+  hExB: {
+    fr: '<p>Des situations à provoquer pour observer la réaction de l’ordinateur choisi : fin du temps sans palier, remontée trop rapide, palier de sécurité, paliers de décompression, palier manqué, profondeur maximale du mélange, plongée successive, passage sur un gaz de déco (ordinateurs multigaz). Chaque exercice démarre en pause dans une situation décrite, puis un bilan montre ce que l’ordinateur a signalé et ce que disent ses règles. Les exercices réussis sont mémorisés par ordinateur : refaites-les avec un autre modèle pour comparer.</p>',
+    en: '<p>Situations to provoke to watch how the chosen computer reacts: end of the no-deco time, fast ascent, safety stop, decompression stops, missed stop, the gas’s maximum depth, repetitive dive, switching to a deco gas (multi-gas computers). Each exercise starts paused in a described situation, then a debrief shows what the computer signalled and what its rules say. Passed exercises are remembered per computer: do them again with another model to compare.</p>',
+  },
+  hMn90T: { fr: 'Tables MN90', en: 'MN90 tables' },
+  hMn90B: {
+    fr: '<p>Le bouton <b>MN90</b> de l’en-tête ouvre les tables fédérales à l’air (transcription non officielle du livret FFESSM de juillet 2005) et montre où en est le plongeur, page par page (◀ ▶ ou flèches du clavier) : la plongée, puis chaque table lue, la valeur lue en surbrillance. La plongée est en pause tant que les tables sont ouvertes.</p>',
+    en: '<p>The <b>MN90</b> button in the header opens the federal air tables (unofficial transcription of the FFESSM booklet of July 2005) and shows where the diver stands, page by page (◀ ▶ or the arrow keys): the dive, then each table read, the value read highlighted. The dive is paused while the tables are open.</p>',
+  },
+  h3dT: { fr: 'Vue 3D', en: '3D view' },
+  h3dB: {
+    fr: '<p>Le bouton <b>2D | 3D</b> bascule vers une vue 3D (récif, épave, tombant). Glisser verticalement change la profondeur, horizontalement (ou <kbd>←</kbd> <kbd>→</kbd>) fait tourner le plongeur ; clic droit ou <kbd>Maj</kbd> + glisser pour pivoter la caméra, double-clic pour la recentrer. La simulation est la même qu’en 2D.</p>',
+    en: '<p>The <b>2D | 3D</b> button switches to a 3D view (reef, wreck, wall). Dragging vertically changes the depth, horizontally (or <kbd>←</kbd> <kbd>→</kbd>) turns the diver; right-click or <kbd>Shift</kbd> + drag to rotate the camera, double-click to re-centre it. The simulation is the same as in 2D.</p>',
+  },
+  hPhoneT: { fr: 'Téléphone et hors ligne', en: 'Phone and offline' },
+  hPhoneB: {
+    fr: '<p>Sur téléphone, les boutons de l’en-tête sont dans le menu <b>⋯</b> ; les boutons de profondeur et la vitesse du temps sont sous la vue mer ; le panneau des onglets s’agrandit avec ⤢ ou en glissant son titre. Le simulateur s’installe comme une application (bouton « Installer l’application » de la fenêtre d’accueil) et fonctionne ensuite sans connexion.</p>',
+    en: '<p>On a phone, the header buttons are in the <b>⋯</b> menu; the depth buttons and the time speed are under the sea view; the tabs panel grows with ⤢ or by dragging its title. The simulator installs as an app (“Install the app” button of the welcome window) and then works without a connection.</p>',
+  },
+  hContactT: { fr: 'Une question, une suggestion ?', en: 'A question, a suggestion?' },
   helpFree: {
     fr: 'Cet outil est gratuit. Remarques et suggestions bienvenues par e-mail :',
     en: 'This tool is free. Comments and suggestions are welcome by e-mail:',
-  },
-  helpText: {
-    fr: 'Le temps s’écoule en continu. Cliquez ou glissez dans la colonne d’eau pour fixer la profondeur visée (ligne jaune) : le plongeur s’y rend à une vitesse réaliste, puis s’y stabilise. Attention, une remontée franche dépasse la vitesse autorisée. En surface depuis 3 minutes, la plongée est clôturée et enregistrée dans le carnet. Les tissus restent chargés : la plongée suivante est une successive.',
-    en: 'Time runs continuously. Click or drag in the water column to set the target depth (yellow line): the diver swims there at a realistic speed, then stays neutrally buoyant. Careful: a brisk ascent exceeds the allowed ascent rate. After 3 minutes at the surface the dive is closed and saved to the logbook. Tissues stay loaded: the next dive is a repetitive dive.',
   },
 } as const;
 

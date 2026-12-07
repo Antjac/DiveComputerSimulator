@@ -14,6 +14,17 @@
 .modal table.compare { margin-bottom: 8px; }
 .modal table.compare th { position: static; }
 .about { width: min(620px, calc(100vw - 32px)); }
+/* Help (app/help.ts) */
+.help-dlg { width: min(680px, calc(100vw - 32px)); }
+.help-dlg .help-tour { margin: 0 0 12px; }
+.help-dlg .help-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; padding: 0; list-style: none; }
+.help-toc a { display: inline-block; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--ink-2); text-decoration: none; }
+.help-toc a:hover { border-color: var(--accent); color: var(--accent); }
+.help-dlg section { scroll-margin-top: 8px; }
+.help-dlg ul { margin: 0 0 10px; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.help-dlg li { margin-bottom: 4px; }
+.help-dlg kbd { padding: 0 4px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; font-size: 11px; color: var(--ink); background: var(--panel-2); }
+.help-dlg p a { color: var(--accent); overflow-wrap: anywhere; }
 /* Fidelity badges of the models table: on a phone they wrap over two or three lines, which a 999px pill
    turns into a squashed oval with the text touching its border. */
 #about-models .badge { border-radius: 6px; padding: 1px 6px; line-height: 1.35; }
@@ -39,6 +50,27 @@
   .ss-list td:nth-child(6) { grid-area: duration; }
   .ss-list td:nth-child(7) { grid-area: depth; text-align: right; }
 }
+/* Drawn profile (app/drawProfile.ts) */
+.draw-profile { width: min(860px, calc(100vw - 32px)); }
+.dp-chart { touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.dp-svg { display: block; }
+.dp-grid { stroke: var(--line); stroke-width: 1; }
+.dp-axis { fill: var(--muted); font-size: 11px; }
+.dp-water { fill: var(--accent); opacity: 0.12; }
+.dp-seg { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
+.dp-seg.fast { stroke: var(--serious); }
+.dp-rate { fill: var(--ink-2); font-size: 11px; pointer-events: none; }
+.dp-rate.fast, .dp-fast { fill: var(--serious); color: var(--serious); }
+.dp-pt { fill: var(--panel); stroke: var(--accent); stroke-width: 2; pointer-events: none; }
+.dp-pt.fixed { stroke: var(--muted); }
+.dp-pt.on { fill: var(--accent); }
+.dp-hit { fill: transparent; cursor: grab; }
+.dp-sum { margin: 6px 0; }
+.dp-point { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 4px 0 8px; font-size: 13px; }
+.dp-point[hidden] { display: none; }
+.dp-point input { width: 5.5em; }
+.draw-profile .button-row { display: flex; align-items: center; gap: 8px; }
+.draw-profile .rp-gap { flex: 1; }
 /* Simulation details of a model */
 .model-info { width: min(640px, calc(100vw - 32px)); }
 .mi-head { padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }

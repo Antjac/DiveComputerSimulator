@@ -168,12 +168,6 @@
             <button class="btn" data-backup="export" data-i18n-title="logExportHelp"><span data-icon="download"></span><span data-i18n="logExport"></span></button>
             <button class="btn" data-backup="import" data-i18n-title="logImportHelp"><span data-icon="upload"></span><span data-i18n="logImport"></span></button>
           </div>
-          <details class="help">
-            <summary data-i18n="help"></summary>
-            <p data-i18n="helpText"></p>
-            <p><span data-i18n="helpFree"></span> <a class="mail" href="mailto:antoalex@free.fr">antoalex@free.fr</a></p>
-            <p><span data-i18n="helpSource"></span> <a href="https://github.com/Antjac/DiveComputerSimulator" target="_blank" rel="noopener">github.com/Antjac/DiveComputerSimulator</a></p>
-          </details>
           <p class="disclaimer"><span data-i18n="disclaimer"></span> <a href="#terms" data-terms data-i18n="termsLink"></a></p>
         </div>
 
@@ -233,14 +227,21 @@
     <dialog class="modal mn90" id="mn90" aria-labelledby="mn90-title"></dialog>
     <dialog class="modal recap" id="recap" aria-label="Recap"></dialog>
     <dialog class="modal backup" id="backup" aria-label="Import"></dialog>
+    <!-- Help (app/help.ts): its sections are written on opening, in the current language. -->
+    <dialog class="modal help-dlg" id="help" aria-labelledby="help-title">
+      <h2 id="help-title" data-i18n="help"></h2>
+      <div id="help-body"></div>
+      <h3 data-i18n="hContactT"></h3>
+      <p><span data-i18n="helpFree"></span> <a class="mail" href="mailto:antoalex@free.fr">antoalex@free.fr</a></p>
+      <p><span data-i18n="helpSource"></span> <a href="https://github.com/Antjac/DiveComputerSimulator" target="_blank" rel="noopener">github.com/Antjac/DiveComputerSimulator</a></p>
+      <form method="dialog"><button class="btn primary" data-i18n="close"></button></form>
+    </dialog>
     <dialog class="modal about" id="about" aria-labelledby="about-title">
       <h2 id="about-title" data-i18n="about"></h2>
       <p class="lead" data-i18n="introEdu"></p>
       <h3 data-i18n="aboutModels"></h3>
       <table class="compare" id="about-models"></table>
       <p data-i18n="aboutModelsNote"></p>
-      <h3 data-i18n="aboutSsTitle"></h3>
-      <p data-i18n="aboutSs"></p>
       <h3 data-i18n="aboutBrandsTitle"></h3>
       <p data-i18n="aboutBrands"></p>
       <p><span data-i18n="aboutRemoval"></span> <a class="mail" href="mailto:antoalex@free.fr">antoalex@free.fr</a></p>

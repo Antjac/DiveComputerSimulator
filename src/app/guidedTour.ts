@@ -72,6 +72,3 @@ export function startTour(): void {
   });
 }
 
-export function setupTour(): void {
-  $('tour-open').addEventListener('click', startTour);
-}
