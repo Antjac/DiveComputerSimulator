@@ -4,19 +4,29 @@
 // moment; any computer can be looked at. The live state is put back when the replay is left, and the
 // recap opens again.
 import { Replayer, captureState, restoreState, type DiveState } from '../engine/replay';
+import type { ScriptedDive } from '../engine/script';
+import type { DiveLogEntry } from '../engine/session';
 import { lang, t } from '../i18n';
 import { diveAlerts } from './alertHelp';
 import { findRecord, type DiveRecord } from './diveStore';
 import { setView } from './diveControls';
 import { exerciseBusy } from './exercises';
 import { tourRunning } from './guidedTour';
+import { savePrefs } from './prefs';
 import { closeRecapForReplay, openRecap } from './recap';
 import { profileChart, refresh } from './render';
 import { renderControls } from './settings';
-import { $, app, computers, session } from './state';
+import { $, app, compactMq, computers, session } from './state';
+import { showTabs } from './tabs';
 
 /** What a replay needs of the dive: a record of the logbook, or the dive in progress as it stands. */
-export type ReplayedDive = Pick<DiveRecord, 'id' | 'entry' | 'alerts'>;
+export type ReplayedDive = Pick<DiveRecord, 'id' | 'entry' | 'alerts'> & {
+  /** An imported dive has its own heading and warning. */
+  title?: string;
+  note?: string;
+  /** Imported dive: chooses another one of the file. */
+  another?: () => void;
+};
 
 interface Run {
   rp: Replayer;
@@ -38,6 +48,10 @@ interface Run {
    * the speeds under ×10 are kept (a step at each tick of the loop made them all ×10).
    */
   target: number;
+  /** Replay time the bar starts at (s): an imported dive is preceded by the earlier ones of the file. */
+  from: number;
+  /** Imported dive shown on the file's own computer: the one to come back to. */
+  restore?: typeof app.active;
 }
 
 let run: Run | null = null;
@@ -94,7 +108,7 @@ export function startReplay(id: string, fromRecap = true): void {
   app.selectedDive = rec.id;
   app.speed = START_SPEED;
   app.paused = false;
-  begin({ rp, rec, liveState, liveRunning, speed, view, ongoing: false, playing: false, fromRecap, target: rp.pos });
+  begin({ rp, rec, liveState, liveRunning, speed, view, ongoing: false, playing: false, fromRecap, target: rp.pos, from: 0 });
 }
 
 /** From the pause: the dive in progress is replayed from its start, at the moment it was paused. */
@@ -105,7 +119,65 @@ export function startLiveReplay(): void {
   const liveState = captureState(session, computers);
   const rec: ReplayedDive = { id: 'live', entry, alerts: diveAlerts(session.diveStart) };
   const rp = new Replayer(session, computers, j.token as DiveState, j.events, j.endClock, liveState);
-  begin({ rp, rec, liveState, liveRunning: false, speed: app.speed, view: app.view, ongoing: true, playing: false, fromRecap: false, target: rp.pos });
+  begin({ rp, rec, liveState, liveRunning: false, speed: app.speed, view: app.view, ongoing: true, playing: false, fromRecap: false, target: rp.pos, from: 0 });
+}
+
+/** What the bar and the profile need of an imported dive, from its samples (no simulation). */
+function importedEntry(d: ScriptedDive, number: number): DiveLogEntry {
+  const start = d.depth[0][0];
+  const duration = d.depth[d.depth.length - 1][0] - start;
+  const depths = d.depth.map((p) => p[1]);
+  return {
+    number, start, duration, maxDepth: Math.max(...depths), avgDepth: depths.reduce((a, b) => a + b, 0) / depths.length,
+    gas: d.gases[0], minTemp: Math.min(...d.temperature.map((p) => p[1]), 99), surfaceIntervalBefore: null,
+    profile: d.depth.map(([time, depth]) => ({ t: time - start, depth, ceiling: 0 })),
+    cnsEnd: 0, tankStart: d.tank.fill, tankEnd: d.pressure[d.pressure.length - 1]?.[1] ?? d.tank.fill, gasUsed: 0, alarms: [],
+  };
+}
+
+/** State of the computers as created, before any dive: an imported dive starts from it. */
+let pristine: DiveState['computers'] = {};
+
+/**
+ * Replays an imported dive, the last of `dives` (the earlier ones load the tissues and the computers
+ * first), on fresh computers with their current settings. `computer`: the one to show it on, if simulated.
+ */
+export function startImportedReplay(
+  dives: readonly ScriptedDive[],
+  { number, ...about }: { number: number; title: string; note: string; another: () => void },
+  computer?: typeof app.active,
+): void {
+  if (!canReplay()) return;
+  const liveState = captureState(session, computers);
+  const liveRunning = !app.paused;
+  const view = app.view;
+  const last = dives[dives.length - 1];
+  session.reset();
+  session.siteDepth = Math.ceil(Math.max(...dives.flatMap((d) => d.depth.map((p) => p[1])))) + 3;
+  session.tank = { ...last.tank };
+  session.transmitterOn = last.pressure.length > 0;
+  session.refillTank();
+  const start = captureState(session, computers);
+  for (const c of computers) start.computers[c.id] = { ...pristine[c.id], settings: liveState.computers[c.id].settings };
+  // Long enough after the last sample for the dive to be closed.
+  const end = last.depth[last.depth.length - 1][0] + 200;
+  app.replaying = true; // before simulating: these dives do not go to the logbook
+  const rp = new Replayer(session, computers, start, [], end, undefined, dives);
+  rp.skipTo(Math.max(0, last.depth[0][0] - 30));
+  const from = rp.pos;
+  const speed = app.speed;
+  app.selectedDive = null;
+  app.speed = START_SPEED;
+  app.paused = false;
+  const rec: ReplayedDive = { id: `import-${number}`, entry: importedEntry(last, number), alerts: [], ...about };
+  const restore = computer ? app.active : undefined;
+  if (computer) app.active = computer;
+  // Phones: the sheet opened for the logbook would cover the replay bar.
+  if (compactMq.matches) {
+    app.sheetOpen = false;
+    showTabs();
+  }
+  begin({ rp, rec, liveState, liveRunning, speed, view, ongoing: false, playing: false, fromRecap: false, target: rp.pos, from, restore });
 }
 
 /**
@@ -119,6 +191,10 @@ export function stopReplay(reopen = true, resume = false): void {
   r.rp.stop();
   restoreState(session, computers, r.liveState);
   app.replaying = false;
+  if (r.restore) {
+    app.active = r.restore;
+    savePrefs();
+  }
   document.body.classList.remove('replaying', 'replaying-live');
   app.speed = r.speed;
   app.paused = resume ? false : !r.liveRunning;
@@ -141,7 +217,7 @@ export function resumeFromReplay(): boolean {
 export function tickReplay(simDt: number): void {
   if (!run) return;
   const { rp } = run;
-  if (rp.atEnd) rp.seek((run.target = 0));
+  if (rp.atEnd) rp.seek((run.target = run.from));
   run.target = Math.min(rp.duration, run.target + simDt);
   if (run.target > rp.pos) rp.seek(run.target);
   if (rp.atEnd) {
@@ -154,7 +230,7 @@ export function tickReplay(simDt: number): void {
 /** Goes to replay time `pos` (s from the start of the replay). */
 function goTo(pos: number): void {
   if (!run) return;
-  run.rp.seek(pos);
+  run.rp.seek(Math.max(run.from, pos));
   run.target = run.rp.pos;
   refresh();
 }
@@ -167,19 +243,20 @@ function diveNow(): number {
   return run ? Math.min(run.rec.entry.duration, Math.max(0, session.clock - run.rec.entry.start)) : 0;
 }
 
-function barHtml(rec: ReplayedDive, rp: Replayer, ongoing: boolean): string {
+function barHtml(rec: ReplayedDive, rp: Replayer, ongoing: boolean, from: number): string {
   const n = rec.entry.number;
   return `
     <div class="rp-head">
       <span class="rp-badge" title="${t('rpNote')}">${t('rpBadge')}</span>
-      <span class="rp-title">${ongoing ? t('rpOngoing') : t('rcDiveN').replace('{n}', String(n))}</span>
+      <span class="rp-title">${rec.title ?? (ongoing ? t('rpOngoing') : t('rcDiveN').replace('{n}', String(n)))}</span>
       <span class="rp-gap"></span>
+      ${rec.another ? `<button type="button" class="btn" data-rp="another">${t('ssAnother')}</button>` : ''}
       ${ongoing ? `<button type="button" class="btn primary" data-rp="resume" title="${t('rpResume')}" aria-label="${t('rpResume')}">▶<span class="lbl"> ${t('rpResume')}</span><span class="lbl-s"> ${t('rpResumeShort')}</span></button>` : ''}
       <button type="button" class="btn" data-rp="exit" title="${t('rpExit')}" aria-label="${t('rpExit')}">✕<span class="lbl"> ${t('rpExit')}</span></button>
     </div>
     <div class="rp-seek">
       <span class="rp-time" id="rp-time">0:00</span>
-      <input type="range" id="rp-range" min="0" max="${Math.ceil(rp.duration)}" step="1" value="0" aria-label="${t('rpSeek')}">
+      <input type="range" id="rp-range" min="${Math.floor(from)}" max="${Math.ceil(rp.duration)}" step="1" value="0" aria-label="${t('rpSeek')}">
       <span class="rp-time" id="rp-total">${mmss(rec.entry.duration)}</span>
     </div>
     <div class="rp-ctl">
@@ -194,7 +271,7 @@ function barHtml(rec: ReplayedDive, rp: Replayer, ongoing: boolean): string {
       <button type="button" class="btn" data-rp="prev-alert" ${rec.alerts.length ? '' : 'disabled'} title="${t('rpPrevAlert')}">⚠ ◀</button>
       <button type="button" class="btn" data-rp="next-alert" ${rec.alerts.length ? '' : 'disabled'} title="${t('rpNextAlert')}">▶ ⚠</button>
     </div>
-    <p class="rp-note">${t('rpNote')}</p>`;
+    <p class="rp-note">${rec.note ? `<strong>${rec.note}</strong> ` : ''}${t('rpNote')}</p>`;
 }
 
 /** What is chosen about the dive itself (the settings tab): fixed while the dive is replayed. */
@@ -221,7 +298,7 @@ export function updateReplayBar(): void {
   const key = `${run.rec.id}|${lang()}|${run.ongoing}`;
   if (builtFor !== key) {
     builtFor = key;
-    bar.innerHTML = barHtml(run.rec, run.rp, run.ongoing);
+    bar.innerHTML = barHtml(run.rec, run.rp, run.ongoing, run.from);
   }
   if (run.ongoing) {
     // Phones: the icon only (the label is hidden by replay.css), the label as a tooltip.
@@ -240,6 +317,7 @@ export function updateReplayBar(): void {
 export function setupReplay(): void {
   // The state the session is in before each descent is kept with the dive (see JournalEvent).
   session.onJournalStart = () => captureState(session, computers, true);
+  pristine = captureState(session, computers).computers;
 
   profileChart.onSeek = (d) => goTo(posOfDive(d));
 
@@ -256,12 +334,13 @@ export function setupReplay(): void {
     const act = b.dataset.rp!;
     const { rp, rec } = run;
     if (act === 'exit') return stopReplay();
+    if (act === 'another') return rec.another?.();
     if (act === 'resume') return void resumeFromReplay();
     if (act === 'toggle') {
       run.playing = !run.playing;
       return refresh();
     }
-    if (act === 'start') return goTo(0);
+    if (act === 'start') return goTo(run.from);
     if (act === 'end') return goTo(rp.duration);
     if (act === 'prev-alert' || act === 'next-alert') {
       const now = diveNow();
@@ -277,7 +356,7 @@ export function setupReplay(): void {
   window.addEventListener('keydown', (e) => {
     if (!run || (e.target as HTMLElement).tagName === 'INPUT' || (e.target as HTMLElement).tagName === 'SELECT') return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') goTo(run.rp.pos + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 60 : 10));
-    else if (e.key === 'Home') goTo(0);
+    else if (e.key === 'Home') goTo(run.from);
     else if (e.key === 'End') goTo(run.rp.duration);
     else if (e.key === 'Escape') stopReplay();
     else return;

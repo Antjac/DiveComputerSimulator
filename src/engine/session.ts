@@ -1,5 +1,6 @@
 import { AIR, Gas, SURFACE_PRESSURE, Tissues, depthToPressure } from './buhlmann';
 import { OxygenTracker } from './oxygen';
+import { breathedAt, diveAt, rmvAt, valueAt, type ScriptedDive } from './script';
 
 export const DIVE_START_DEPTH = 1.2; // m
 export const DIVE_END_TIMEOUT = 180; // s spent at the surface before the dive is closed
@@ -137,6 +138,8 @@ export function waterTemperature(depth: number): number {
 export class DiveSession {
   tissues = new Tissues();
   oxygen = new OxygenTracker();
+  /** Imported dives being replayed (engine/script.ts): they replace the diver's commands. */
+  script: readonly ScriptedDive[] | null = null;
   /** Mix of the main tank (T1). */
   backGas: Gas = { ...AIR };
   /** Decompression gases carried in stage tanks (at most MAX_DECO_GASES). */
@@ -374,7 +377,8 @@ export class DiveSession {
   }
 
   get temperature(): number {
-    return waterTemperature(this.depth);
+    const recorded = this.script && this.depth > 0.5 ? valueAt(diveAt(this.script, this.clock).temperature, this.clock) : undefined;
+    return recorded ?? waterTemperature(this.depth);
   }
 
   get avgDepth(): number {
@@ -420,6 +424,37 @@ export class DiveSession {
   /** Advance the simulation by dt seconds (dt should be ≤ 1 s). */
   step(dt: number): void {
     const prevDepth = this.depth;
+    if (this.script) this.follow(this.script, dt);
+    else this.move(dt);
+
+    const minutes = dt / 60;
+    // Nothing comes out of an empty stage tank: the diver is already back on another one.
+    if (Math.max(prevDepth, this.depth) > 0.5) this.leaveEmptyStage();
+    this.tissues.exposeLinear(depthToPressure(prevDepth), depthToPressure(this.depth), this.gas, minutes);
+    this.oxygen.expose(this.ppO2, minutes);
+    this.breathe(prevDepth, minutes, dt);
+    this.clock += dt;
+    this.watchDive(prevDepth, dt);
+  }
+
+  /** Imposed profile: depth, gases and tank as recorded at the end of this step. */
+  private follow(script: readonly ScriptedDive[], dt: number): void {
+    const t = this.clock + dt;
+    const d = diveAt(script, t);
+    const depth = Math.max(0, valueAt(d.depth, t) ?? 0);
+    this.velocity = (depth - this.depth) / dt;
+    this.depth = this.targetDepth = depth;
+    this.tank = { ...d.tank };
+    this.backGas = { ...d.gases[0] };
+    this.decoGases = d.gases.slice(1).map((g, i) => ({ gas: { ...g }, tank: { ...d.tank }, pressure: this.decoGases[i]?.pressure ?? d.tank.fill }));
+    this.breathing = breathedAt(d, t);
+    this.usedGases.add(this.breathing);
+    // The diver's own breathing rate, for the gas times of the computers.
+    this._rmv = rmvAt(d, t) ?? this._rmv;
+  }
+
+  private move(dt: number): void {
+    const prevDepth = this.depth;
 
     // Diver kinematics: head toward the target depth (or hold the commanded speed) with limited
     // speed and acceleration.
@@ -449,15 +484,9 @@ export class DiveSession {
       // Stop the command once the surface or the bottom is reached.
       if ((this.commandRate < 0 && this.depth <= 0.01) || (this.commandRate > 0 && this.depth >= bottom - 0.01)) this.commandRate = 0;
     }
+  }
 
-    const minutes = dt / 60;
-    // Nothing comes out of an empty stage tank: the diver is already back on another one.
-    if (Math.max(prevDepth, this.depth) > 0.5) this.leaveEmptyStage();
-    this.tissues.exposeLinear(depthToPressure(prevDepth), depthToPressure(this.depth), this.gas, minutes);
-    this.oxygen.expose(this.ppO2, minutes);
-    this.breathe(prevDepth, minutes, dt);
-    this.clock += dt;
-
+  private watchDive(prevDepth: number, dt: number): void {
     if (!this.inDive && this.depth > DIVE_START_DEPTH && !this.emergency) this.startDive();
 
     if (this.inDive) {
@@ -561,6 +590,9 @@ export class DiveSession {
       if (stage) stage.pressure = Math.max(0, stage.pressure - liters / stage.tank.volume);
       else this.tankPressure = Math.max(0, this.tankPressure - liters / this.tank.volume);
     }
+    // An imported dive: the recorded pressure replaces the one worked out from the breathing rate.
+    const recorded = this.script ? valueAt(diveAt(this.script, this.clock).pressure, this.clock) : undefined;
+    if (recorded !== undefined) this.tankPressure = recorded;
     if (inWater) {
       this.leaveEmptyStage();
       // Out of gas in the water (no tank left with gas): always stops the simulation.

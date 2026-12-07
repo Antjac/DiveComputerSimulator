@@ -11,6 +11,7 @@ import { savePrefs } from './prefs';
 import { openRecap } from './recap';
 import { refresh } from './render';
 import { startReplay } from './replay';
+import { openSubsurface } from './subsurface';
 import { $, app } from './state';
 
 /** Dive type from the surface interval before it (s): under 15 min consecutive, under 12 h repetitive. */
@@ -31,6 +32,7 @@ export function renderLog(): void {
       <button type="button" class="btn small" data-backup="export" title="${t('logExportHelp')}">${icon('download')}${t('logExportShort')}</button>
       <button type="button" class="btn small" data-backup="import" title="${t('logImportHelp')}">${icon('upload')}${t('logImport')}</button>
       <button type="button" class="btn small ${confirmClear ? 'danger' : ''}" data-log-act="clear" title="${t('logClear')}" ${list.length ? '' : 'disabled'}>${icon('trash')}${t(confirmClear ? 'logClearConfirm' : 'logClearShort')}</button>
+      <button type="button" class="btn small" data-log-act="ssrf" title="${t('ssHelp')}">${icon('replay')}Subsurface… <span class="ss-badge">${t('ssBadge')}</span></button>
       <label class="log-auto"><input type="checkbox" data-log-act="auto" ${app.recapAuto ? 'checked' : ''}> ${t('logAuto')}</label>
     </div>
     <p class="muted small">${t(persistent() ? 'logSaved' : 'logMemory')}</p>`;
@@ -78,6 +80,7 @@ export function setupLogbook(): void {
       return;
     }
     const act = target.closest<HTMLElement>('[data-log-act]')?.dataset.logAct;
+    if (act === 'ssrf') return openSubsurface();
     if (act === 'clear') {
       if (confirmClear) {
         window.clearTimeout(confirmClear);

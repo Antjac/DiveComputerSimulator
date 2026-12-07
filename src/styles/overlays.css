@@ -17,6 +17,28 @@
 /* Fidelity badges of the models table: on a phone they wrap over two or three lines, which a 999px pill
    turns into a squashed oval with the text touching its border. */
 #about-models .badge { border-radius: 6px; padding: 1px 6px; line-height: 1.35; }
+/* Dives of a Subsurface file (app/subsurface.ts). The row buttons are not the dialog's own. */
+.ss-list { width: min(820px, calc(100vw - 32px)); }
+.ss-list td .btn { margin: 0; }
+/* Marks the feature as being tested: on the logbook's button and in the window's title. */
+.ss-badge { display: inline-block; padding: 0 5px; border: 1px solid currentColor; border-radius: 8px; font-size: 10px; font-weight: 600; line-height: 14px; text-transform: uppercase; vertical-align: middle; opacity: 0.75; }
+.ss-list td.num { white-space: nowrap; }
+/* The buttons stay in view under a long list (a phone has no Escape key). */
+.ss-list .button-row { position: sticky; bottom: -18px; margin: 0 -20px -18px; padding: 10px 20px 14px; justify-content: space-between; background: var(--panel); border-top: 1px solid var(--line); }
+.ss-list .button-row .btn { margin: 0; }
+/* Phones: one dive on three lines. */
+@media (max-width: 600px) {
+  .ss-list table.compare, .ss-list tbody { display: block; }
+  .ss-list tr { display: grid; grid-template-columns: auto 1fr auto auto; grid-template-areas: 'play date duration depth' 'play site site country' 'play dc dc dc'; column-gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .ss-list table.compare td { padding: 1px 0; border: 0; min-width: 0; }
+  .ss-list td:nth-child(1) { grid-area: play; }
+  .ss-list td:nth-child(2) { grid-area: date; font-weight: 600; }
+  .ss-list td:nth-child(3) { grid-area: site; overflow-wrap: anywhere; }
+  .ss-list td:nth-child(4) { grid-area: country; text-align: right; color: var(--muted); }
+  .ss-list td:nth-child(5) { grid-area: dc; color: var(--muted); }
+  .ss-list td:nth-child(6) { grid-area: duration; }
+  .ss-list td:nth-child(7) { grid-area: depth; text-align: right; }
+}
 /* Simulation details of a model */
 .model-info { width: min(640px, calc(100vw - 32px)); }
 .mi-head { padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }

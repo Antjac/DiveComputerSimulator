@@ -287,6 +287,30 @@ const dict = {
     fr: 'Tu ne peux plus manœuvrer le plongeur. Tu peux changer d’ordinateur (onglet Réglages) et utiliser ses boutons ; ceux que tu avais pressés pendant la plongée ne sont pas rejoués. Clique ou fais glisser sur le profil pour aller à un instant.',
     en: 'The diver can no longer be steered. You can switch computers (Settings tab) and use their buttons; the buttons pressed during the dive are not replayed. Click or drag on the profile to go to a moment.',
   },
+  // Imported Subsurface dives (app/subsurface.ts).
+  ssHelp: { fr: 'Revoir une plongée d’un fichier Subsurface (.ssrf), fonction en test. Le fichier est lu dans le navigateur, rien n’est envoyé.', en: 'Replay a dive from a Subsurface file (.ssrf), experimental. The file is read in the browser, nothing is sent.' },
+  ssBadge: { fr: 'en test', en: 'beta' },
+  ssIntroTitle: { fr: 'Revoir une plongée Subsurface', en: 'Replay a Subsurface dive' },
+  ssIntro: {
+    fr: 'Choisis ton fichier Subsurface (.ssrf), puis une plongée : son profil est rejoué sur les ordinateurs du simulateur, avec les gaz, la pression et la température du fichier, après les plongées des 48 h précédentes. Le fichier est lu dans le navigateur, rien n’est envoyé.',
+    en: 'Choose your Subsurface file (.ssrf), then a dive: its profile is replayed on the simulator’s computers, with the gases, pressure and temperature of the file, after the dives of the previous 48 h. The file is read in the browser, nothing is sent.',
+  },
+  ssPick: { fr: 'Choisir un fichier…', en: 'Choose a file…' },
+  ssTitle: { fr: 'Plongées du fichier Subsurface', en: 'Dives of the Subsurface file' },
+  ssOther: { fr: 'Autre fichier…', en: 'Another file…' },
+  ssBad: { fr: 'Aucune plongée lisible : il faut un fichier Subsurface (.ssrf) avec des profils.', en: 'No readable dive: a Subsurface file (.ssrf) with profiles is needed.' },
+  ssNote: {
+    fr: 'Fonction en test. Calcul du simulateur sur ton profil, et non ce que ton ordinateur a affiché. Gaz du fichier, eau de mer au niveau de la mer ; les plongées des 48 h précédentes sont prises en compte. Consommation mesurée sur 2 min ; l’adaptation de la déco à l’effort n’est pas simulée.',
+    en: 'Experimental feature. The simulator’s calculation on your profile, not what your computer showed. Gases from the file, sea water at sea level; dives of the previous 48 h are taken into account. Breathing rate measured over 2 min; the adaptation of deco to workload is not simulated.',
+  },
+  ssAnother: { fr: 'Autre plongée…', en: 'Another dive…' },
+  ssWait: { fr: 'Calcul des plongées précédentes…', en: 'Simulating the earlier dives…' },
+  ssWarn: {
+    fr: 'Fonction en test : elle peut changer et comporter des erreurs. Le replay montre le calcul du simulateur sur ton profil, et non ce que ton ordinateur a affiché : ses paliers peuvent être plus courts que ceux de l’appareil réel.',
+    en: 'Experimental feature: it may change and contain errors. The replay shows the simulator’s calculation on your profile, not what your computer showed: its stops may be shorter than the real device’s.',
+  },
+  ssOwn: { fr: 'L’ordinateur du fichier est sélectionné ; ses réglages n’y figurent pas, vérifie-les.', en: 'The computer of the file is selected; its settings are not in the file, check them.' },
+  ssNoModel: { fr: '« {m} » n’est pas simulé : l’ordinateur affiché est conservé.', en: '“{m}” is not simulated: the computer on screen is kept.' },
   rcReplayHelp: {
     fr: 'Rejoue la plongée en 2D sur l’ordinateur : avancer, reculer, accélérer, aller à un instant précis.',
     en: 'Plays the dive again in 2D on the computer: forward, back, faster, or jump to a given moment.',
@@ -512,8 +536,8 @@ const dict = {
   },
   tourLogT: { fr: 'Carnet', en: 'Logbook' },
   tourLogB: {
-    fr: 'Chaque plongée terminée y est enregistrée. Sur grand écran, cliquez sur une plongée pour revoir son profil. Les tissus restent chargés : la plongée suivante est une successive.',
-    en: 'Every completed dive is saved here. On a large screen, click a dive to see its profile again. Tissues stay loaded: the next dive is a repetitive dive.',
+    fr: 'Chaque plongée terminée y est enregistrée. Sur grand écran, cliquez sur une plongée pour revoir son profil. Les tissus restent chargés : la plongée suivante est une successive. Le bouton « Subsurface » (en test) rejoue une plongée de votre propre carnet Subsurface.',
+    en: 'Every completed dive is saved here. On a large screen, click a dive to see its profile again. Tissues stay loaded: the next dive is a repetitive dive. The “Subsurface” button (beta) replays a dive from your own Subsurface logbook.',
   },
   tourExercisesT: { fr: 'Exercices', en: 'Exercises' },
   tourExercisesB: {
@@ -557,6 +581,11 @@ const dict = {
   aboutModelsNote: {
     fr: 'Les algorithmes propriétaires (RGBM, ZH-L16 ADT MB, Pelagic Z+) ne sont pas publiés : ils sont approchés à partir de Bühlmann ZHL-16C (facteurs de gradient, tissus qui dégazent plus lentement qu’ils ne se chargent, pénalités des plongées successives), calibrés sur trois sortes de sources : les tables de temps sans palier des manuels ; les mesures faites en caisson sur les appareils réels par Deeply Safe Labs (fr.deeplysafelabs.com : Scubapro G2 et Luna 2.0, Mares Quad Air, Aqua Lung i100 et i300C pour Pelagic Z+ ; Shearwater Perdix 2 et Garmin Descent MK2 pour vérifier les modèles Bühlmann) ; les comparaisons de planificateurs publiées par divetable.info (Scubapro G2). Les sources, le calage obtenu et les écarts restants de chaque modèle sont dans « Détails de la simulation » (onglet Réglages). L’Aqualung i330R annonce Bühlmann ZHL-16C + GF mais s’en écarte d’une façon non documentée : il est simulé avec ses facteurs de gradient publiés, marqué ≈. De même, l’Azoth Systems Odyssey majore les plongées successives d’une façon non publiée, non simulée ici. Même quand l’algorithme est public (✓), l’appareil réel peut s’en écarter (arrondis, hypothèses de calcul, marges non documentées, firmware) : des écarts de quelques minutes sur les paliers sont normaux ; un écart constaté et documenté fait passer le modèle en ≈. Les écrans et les règles (alarmes, paliers, verrouillages…) s’inspirent des manuels utilisateurs publics de chaque modèle, sans les reproduire : disposition, couleurs, polices, textes, menus, comportements et valeurs peuvent différer, et seule une partie des fonctions est simulée. Le manuel officiel et l’appareil réel font foi.',
     en: 'Proprietary algorithms (RGBM, ZH-L16 ADT MB, Pelagic Z+) are unpublished: they are approximated from Bühlmann ZHL-16C (gradient factors, tissues off-gassing more slowly than they load, repetitive-dive penalties), calibrated on three kinds of sources: the no-stop time tables of the manuals; the chamber measurements made on the real computers by Deeply Safe Labs (fr.deeplysafelabs.com: Scubapro G2 and Luna 2.0, Mares Quad Air, Aqua Lung i100 and i300C for Pelagic Z+; Shearwater Perdix 2 and Garmin Descent MK2 to check the Bühlmann models); the planner comparisons published by divetable.info (Scubapro G2). The sources, the fit obtained and the remaining gaps of each model are in “Simulation details” (Settings tab). The Aqualung i330R states Bühlmann ZHL-16C + GF but departs from it in an undocumented way: it runs with its published gradient factors, marked ≈. Likewise, the Azoth Systems Odyssey adds an unpublished penalty to repetitive dives, not simulated here. Even when the algorithm is public (✓), the real device may depart from it (rounding, calculation assumptions, undocumented margins, firmware): stops differing by a few minutes are normal; a gap observed and documented moves the model to ≈. Displays and rules (alarms, stops, lockouts…) are inspired by each model’s public user manual without reproducing it: layout, colours, fonts, texts, menus, behaviour and values may differ, and only part of the features are simulated. The official manual and the real device prevail.',
+  },
+  aboutSsTitle: { fr: 'Revoir ses plongées Subsurface (fonction en test)', en: 'Replaying your Subsurface dives (experimental)' },
+  aboutSs: {
+    fr: 'Dans l’onglet Carnet, le bouton « Subsurface » ouvre un fichier .ssrf et rejoue la plongée choisie, avec l’ordinateur qui l’a enregistrée s’il est simulé (ses réglages ne sont pas dans le fichier). Le fichier est lu dans le navigateur, rien n’est envoyé. Le résultat est le calcul du simulateur, et non ce que votre ordinateur a affiché. Le temps restant sur la bouteille (RBT) n’a été comparé que sur les plongées d’un seul Scubapro G2, et la décompression pas du tout sur des plongées réelles. Les essais en caisson du G2 montrent des paliers simulés parfois plus courts que les siens en plongées successives. L’adaptation de la décompression à l’effort n’est pas simulée.',
+    en: 'In the Logbook tab, the “Subsurface” button opens a .ssrf file and replays the chosen dive, on the computer that recorded it if it is simulated (its settings are not in the file). The file is read in the browser, nothing is sent. The result is the simulator’s calculation, not what your computer showed. The remaining bottom time (RBT) has only been compared on the dives of a single Scubapro G2, and decompression not at all on real dives. The G2 chamber tests show simulated stops sometimes shorter than its own on repetitive dives. The adaptation of decompression to workload is not simulated.',
   },
   aboutBrandsTitle: { fr: 'Marques et affiliation', en: 'Trademarks and affiliation' },
   aboutBrands: {
