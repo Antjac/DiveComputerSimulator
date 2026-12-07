@@ -59,6 +59,8 @@ For each model, the "Simulation details" dialog (Settings tab) gives its sources
 
 In the app, a notice is shown on every visit (educational use, approximated algorithms, no affiliation), and a ✓ / ≈ caption above each computer reminds you that it is an unofficial interpretation. In the Compare tab, the stop depth and time and the TTS of the ≈ computers are not shown during decompression (only "Stop required", with the unverified extrapolated estimate on hover) when only their no-deco limit is calibrated on published values; they are shown for the models whose stops are also fitted to chamber measurements (Scubapro, Mares Quad Air and Puck Pro, Aqualung i770R).
 
+**The comparison of computers is for educational purposes.** It explains why computers do not give the same decompression (algorithm, gradient factors, conservatism, deep stops, penalties…), without being fully representative of reality: most algorithms are approximated and even a public algorithm may be applied differently by the real device. It must not be used to choose a computer, to judge a model or to plan a dive. The same goes for the dives imported from Subsurface, which are for replaying a profile, not for comparing decompression models.
+
 > [!NOTE]
 > **The displays are interpretations, not reproductions.** They are inspired by the listed models and may differ from them in many ways: layout, colours, fonts, texts, menus, behaviour, alarms, available settings or computed values. Only part of each device's modes and features is simulated, and manufacturers may update their products (firmware, display) without this simulator being updated. When in doubt, the official manual and the real device prevail.
 

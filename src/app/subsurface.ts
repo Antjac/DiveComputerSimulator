@@ -161,7 +161,7 @@ function showList(): void {
   // Before any file: what the feature does. After: the dives of the file.
   const body = !read ? `<p>${t('ssIntro')}</p>` : dives.length ? `<table class="compare"><tbody>${rows}</tbody></table>` : `<p>${t('ssBad')}</p>`;
   dlg.innerHTML = `<h2>${t(read ? 'ssTitle' : 'ssIntroTitle')} <span class="ss-badge">${t('ssBadge')}</span></h2>
-    <p>${t('ssWarn')}</p>
+    <div class="ss-disclaimer" role="note"><strong>⚠ ${t('ssWarnTitle')}</strong><p>${t('ssWarn')}</p></div>
     ${body}
     <div class="button-row"><button type="button" class="btn${read ? '' : ' primary'}" data-ss="other">${t(read ? 'ssOther' : 'ssPick')}</button><button type="button" class="btn" data-ss="close">✕</button></div>`;
   dlg.addEventListener('close', () => dlg.remove());

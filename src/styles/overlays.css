@@ -33,6 +33,10 @@
 .ss-list td .btn { margin: 0; }
 /* Marks the feature as being tested: on the logbook's button and in the window's title. */
 .ss-badge { display: inline-block; padding: 0 5px; border: 1px solid currentColor; border-radius: 8px; font-size: 10px; font-weight: 600; line-height: 14px; text-transform: uppercase; vertical-align: middle; opacity: 0.75; }
+/* The disclaimer: replaying a profile, not comparing decompression models. */
+.ss-disclaimer { margin: 10px 0 14px; padding: 10px 12px; border: 2px solid var(--warn); border-left-width: 6px; border-radius: 6px; background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.ss-disclaimer strong { display: block; margin-bottom: 4px; color: var(--warn); font-size: 14px; }
+.ss-disclaimer p { margin: 0; line-height: 1.4; }
 .ss-list td.num { white-space: nowrap; }
 /* The buttons stay in view under a long list (a phone has no Escape key). */
 .ss-list .button-row { position: sticky; bottom: -18px; margin: 0 -20px -18px; padding: 10px 20px 14px; justify-content: space-between; background: var(--panel); border-top: 1px solid var(--line); }
