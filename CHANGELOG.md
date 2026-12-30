@@ -11,6 +11,10 @@ To report an error: a GitHub issue or antoalex@free.fr. Details are in the Git h
 
 Format : `AAAA-MM-JJ` · modèle(s) · correction ou changement (FR) / fix or change (EN).
 
+## 2026-12-30
+
+- Tous / All · Couleurs de la page revues : gris graphite neutre au lieu du bleu nuit, sélection en blanc cassé et accent vert d'eau discret au lieu du cyan vif, couleurs d'état moins saturées (graphiques compris), halos de la visite guidée retirés, icônes de l'en-tête sans couleur, eau de la vue 2D moins turquoise. Les écrans des ordinateurs ne changent pas / Page colours reworked: neutral graphite instead of midnight blue, off-white selection and a quiet sea-green accent instead of bright cyan, less saturated status colours (charts included), guided tour glows removed, header icons without colour, less turquoise water in the 2D view. The computers' screens are unchanged.
+
 ## 2026-12-07
 
 - Tous / All · Profil dessiné : « Enregistrer dans le carnet » plonge le profil d'un coup, sans l'afficher, depuis l'état actuel du plongeur ; la plongée arrive au carnet avec son récapitulatif (alertes de l'ordinateur affiché relevées, sans bulles ni sons) / Drawn profile: “Save to the logbook” dives the profile at once, without showing it, from the diver's current state; the dive arrives in the logbook with its recap (alerts of the shown computer noted, without bubbles or sounds).
