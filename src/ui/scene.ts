@@ -99,8 +99,8 @@ export class Scene {
 
     // Sky
     const sky = ctx.createLinearGradient(0, 0, 0, SKY);
-    sky.addColorStop(0, '#9fd3f0');
-    sky.addColorStop(1, '#d9f0fb');
+    sky.addColorStop(0, '#b9cdd2');
+    sky.addColorStop(1, '#e3e8e4');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, SKY);
 
@@ -108,9 +108,9 @@ export class Scene {
     const water = ctx.createLinearGradient(0, SKY, 0, h);
     const col = (d: number) => {
       const k = Math.min(1, d / 60);
-      const r = Math.round(40 * (1 - k) + 2 * k);
-      const g = Math.round(170 * (1 - k) + 20 * k);
-      const b = Math.round(210 * (1 - k) + 45 * k);
+      const r = Math.round(70 * (1 - k) + 8 * k);
+      const g = Math.round(146 * (1 - k) + 30 * k);
+      const b = Math.round(152 * (1 - k) + 40 * k);
       return `rgb(${r},${g},${b})`;
     };
     water.addColorStop(0, col(0));

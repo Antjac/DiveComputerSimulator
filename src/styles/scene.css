@@ -3,12 +3,12 @@
 /* Touch: no scroll, text selection or callout during a long press (they cancel the repeat). */
 .scene-ctl button {
   width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35);
-  background: rgba(5, 12, 20, 0.55); color: #fff; font-size: 18px; cursor: pointer;
+  background: var(--shade); color: #fff; font-size: 18px; cursor: pointer;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
 }
 .scene-ctl button { display: grid; place-items: center; padding: 0; }
 .scene-ctl .hand-sign { width: 28px; height: 28px; }
-.scene-ctl button:active, .scene-ctl button.pressed { background: rgba(76, 195, 255, 0.45); }
+.scene-ctl button:active, .scene-ctl button.pressed { background: color-mix(in srgb, var(--accent) 45%, transparent); }
 .scene-ctl[hidden] { display: none; }
 /* 3D steering: a horizontal pair at the bottom, apart from the vertical speed controls. */
 .scene-ctl.turn { top: auto; right: auto; left: 50%; bottom: 40px; transform: translateX(-50%); flex-direction: row; gap: 14px; }

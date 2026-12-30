@@ -141,5 +141,5 @@
 
 /* A dive cut short by the rescue alert: a sign in the logbook and on the recap's title. */
 .log-cut { margin-right: 4px; cursor: help; }
-table.compare tr.interrupted td { background: rgba(255, 92, 92, 0.07); }
+table.compare tr.interrupted td { background: color-mix(in srgb, var(--crit) 7%, transparent); }
 .rc-cut { margin-left: 8px; padding: 1px 8px; border-radius: 6px; background: #c62828; color: #fff; font-size: 12px; font-weight: 600; vertical-align: middle; }

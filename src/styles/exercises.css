@@ -4,7 +4,7 @@
 .ex-intro { color: var(--ink); }
 .ex-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
 .ex-item { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
-.ex-item.passed { border-color: rgba(62, 207, 142, 0.5); }
+.ex-item.passed { border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
 .ex-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; color: var(--ink); }
 .btn.small { padding: 3px 8px; font-size: 12px; }
 .ex-top { margin-bottom: 6px; }
