@@ -1,13 +1,14 @@
 import { COMPARTMENTS, HE_HALF, N2_HALF } from '../engine/buhlmann';
 import type { ProfileSample } from '../engine/session';
 
-const MUTED = '#8b9bb0';
-const GRID = 'rgba(139,155,176,0.18)';
-const SERIES = '#4cc3ff';
-const CURSOR = '#ffd34d';
-const CEIL = 'rgba(255, 99, 88, 0.28)';
-const CEIL_LINE = '#ff6358';
-const STATUS = { under: '#4c8dff', ok: '#3ecf8e', warn: '#f5b83d', crit: '#ff5c5c' };
+// Same colours as src/styles/base.css.
+const MUTED = '#9b9991';
+const GRID = 'rgba(155,153,145,0.18)';
+const SERIES = '#93b8b4';
+const CURSOR = '#eceae4';
+const CEIL = 'rgba(229, 96, 79, 0.28)';
+const CEIL_LINE = '#e5604f';
+const STATUS = { under: '#6f93ad', ok: '#7fb081', warn: '#d9a744', crit: '#e5604f' };
 
 function setup(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; w: number; h: number } {
   const dpr = window.devicePixelRatio || 1;
@@ -48,7 +49,7 @@ export interface ProfileMarker {
   id: string;
 }
 
-const MARKER = { crit: '#ff5c5c', serious: '#ff8a3d', warn: '#f5b83d' };
+const MARKER = { crit: '#e5604f', serious: '#dc7f42', warn: '#d9a744' };
 const MARKER_R = 5;
 /** Distance (px) from the pointer within which a marker is hovered or clicked. */
 const MARKER_HIT = 11;
@@ -200,7 +201,7 @@ export class ProfileChart {
       const mx = x(m.t);
       const my = y(m.depth);
       ctx.fillStyle = MARKER[m.level];
-      ctx.strokeStyle = '#0d1520';
+      ctx.strokeStyle = '#161716';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(mx, my - MARKER_R - 1);
@@ -231,14 +232,14 @@ export class ProfileChart {
       let nearest = samples[0];
       for (const p of samples) if (Math.abs(p.t - ts) < Math.abs(nearest.t - ts)) nearest = p;
       const px = x(nearest.t);
-      ctx.strokeStyle = 'rgba(230,237,243,0.35)';
+      ctx.strokeStyle = 'rgba(236,234,228,0.35)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(px, t);
       ctx.lineTo(px, h - b);
       ctx.stroke();
       ctx.fillStyle = SERIES;
-      ctx.strokeStyle = '#0d1520';
+      ctx.strokeStyle = '#161716';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(px, y(nearest.depth), 4.5, 0, Math.PI * 2);
@@ -306,7 +307,7 @@ export class TissueChart {
     ctx.font = '11px Inter, sans-serif';
     ctx.lineWidth = 1;
     for (const v of [-100, -50, 0, 50, 100]) {
-      ctx.strokeStyle = v === 0 ? 'rgba(230,237,243,0.45)' : GRID;
+      ctx.strokeStyle = v === 0 ? 'rgba(236,234,228,0.45)' : GRID;
       ctx.beginPath();
       ctx.moveTo(l, y(v));
       ctx.lineTo(w - r, y(v));
@@ -347,7 +348,7 @@ export class TissueChart {
 
     // Inspired inert gas pressure: the level every compartment tends to (Shearwater's black line).
     if (detail) {
-      ctx.strokeStyle = 'rgba(230,237,243,0.8)';
+      ctx.strokeStyle = 'rgba(236,234,228,0.8)';
       ctx.setLineDash([2, 3]);
       ctx.beginPath();
       ctx.moveTo(l, y(detail.inspired));
@@ -356,10 +357,10 @@ export class TissueChart {
       ctx.setLineDash([]);
       const lx = w - r - ctx.measureText(this.labels.inspired).width - 2;
       ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(13,17,23,0.85)';
+      ctx.strokeStyle = 'rgba(22,23,22,0.85)';
       ctx.strokeText(this.labels.inspired, lx, y(detail.inspired) - 4);
       ctx.lineWidth = 1;
-      ctx.fillStyle = 'rgba(230,237,243,0.9)';
+      ctx.fillStyle = 'rgba(236,234,228,0.9)';
       ctx.fillText(this.labels.inspired, lx, y(detail.inspired) - 4);
     }
 

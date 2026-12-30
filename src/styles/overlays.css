@@ -5,7 +5,7 @@
   background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
 }
-.modal::backdrop { background: rgba(3, 8, 14, 0.7); }
+.modal::backdrop { background: rgba(10, 10, 9, 0.7); }
 .modal h2 { margin: 0 0 10px; font-size: 17px; }
 .modal h3 { margin: 16px 0 6px; font-size: 13px; color: var(--ink); }
 .modal p { margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
@@ -101,14 +101,14 @@
 .tour { position: fixed; inset: 0; z-index: 1000; }
 .tour-hole {
   position: fixed; border-radius: 10px; border: 2px solid var(--accent); pointer-events: none;
-  box-shadow: 0 0 0 200vmax rgba(3, 8, 14, 0.74), 0 0 24px 4px rgba(76, 195, 255, 0.45);
+  box-shadow: 0 0 0 200vmax rgba(10, 10, 9, 0.74);
   transition: left 0.45s cubic-bezier(0.3, 0.9, 0.3, 1), top 0.45s cubic-bezier(0.3, 0.9, 0.3, 1),
     width 0.45s cubic-bezier(0.3, 0.9, 0.3, 1), height 0.45s cubic-bezier(0.3, 0.9, 0.3, 1);
   animation: tour-pulse 1.8s ease-in-out infinite;
 }
 .tour-hole.empty { border-color: transparent; animation: none; }
 @keyframes tour-pulse {
-  50% { box-shadow: 0 0 0 200vmax rgba(3, 8, 14, 0.74), 0 0 34px 10px rgba(76, 195, 255, 0.25); }
+  50% { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); }
 }
 .tour-bubble {
   position: fixed; width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
@@ -129,10 +129,7 @@
 /* Passive tour (alert explanations, app/alertHelp.ts): no dimming, the page stays usable. */
 .tour.passive { pointer-events: none; }
 .tour.passive .tour-bubble { pointer-events: auto; }
-.tour.passive .tour-hole { box-shadow: 0 0 24px 4px rgba(76, 195, 255, 0.45); animation: tour-pulse-passive 1.8s ease-in-out infinite; }
-@keyframes tour-pulse-passive {
-  50% { box-shadow: 0 0 34px 10px rgba(76, 195, 255, 0.25); }
-}
+.tour.passive .tour-hole { box-shadow: none; animation: tour-pulse 1.8s ease-in-out infinite; }
 /* Alert bubble: when it is taller than the room it has (phones), its text scrolls and its buttons stay in view. */
 .tour-nav.actions {
   justify-content: flex-end; flex-wrap: wrap;

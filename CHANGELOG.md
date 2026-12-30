@@ -11,6 +11,10 @@ To report an error: a GitHub issue or antoalex@free.fr. Details are in the Git h
 
 Format : `AAAA-MM-JJ` · modèle(s) · correction ou changement (FR) / fix or change (EN).
 
+## 2026-12-30
+
+- Tous / All · Couleurs de la page revues : gris graphite neutre au lieu du bleu nuit, sélection en blanc cassé et accent vert d'eau discret au lieu du cyan vif, couleurs d'état moins saturées (graphiques compris), halos de la visite guidée retirés, icônes de l'en-tête sans couleur, eau de la vue 2D moins turquoise. Les écrans des ordinateurs ne changent pas / Page colours reworked: neutral graphite instead of midnight blue, off-white selection and a quiet sea-green accent instead of bright cyan, less saturated status colours (charts included), guided tour glows removed, header icons without colour, less turquoise water in the 2D view. The computers' screens are unchanged.
+
 ## 2026-12-07
 
 - Tous / All · Comparaison des ordinateurs : son but pédagogique est rappelé en tête de la note de l'onglet Comparer, dans l'aide, la visite guidée et les README : expliquer les différences de décompression entre les ordinateurs, sans être absolument représentative des appareils réels, ni servir à choisir un ordinateur ou à planifier une plongée / Computer comparison: its educational purpose is stated at the top of the Compare tab's note, in the help, the guided tour and the READMEs: explaining the differences in decompression between computers, without being fully representative of the real devices, nor being used to choose a computer or plan a dive.

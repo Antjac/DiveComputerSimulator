@@ -13,7 +13,7 @@ select:disabled { opacity: 0.55; }
 .seg-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg-toggle button { border: 0; border-radius: 0; cursor: pointer; padding: 5px 9px; }
 .seg-toggle button + button { border-left: 1px solid var(--line); }
-.seg-toggle button.on { background: var(--accent); color: #04131e; font-weight: 600; }
+.seg-toggle button.on { background: var(--ink); color: var(--bg); font-weight: 600; }
 .seg-toggle.wide { display: grid; grid-template-columns: repeat(4, 1fr); }
 .seg-toggle.wide button { padding: 5px 0; border-top: 1px solid var(--line); margin-top: -1px; }
 .seg-toggle.wide button:nth-child(4n + 1) { border-left: 0; }
@@ -32,15 +32,15 @@ select:disabled { opacity: 0.55; }
 .badge.small { padding: 0 5px; }
 .contents { display: contents; }
 /* Advanced settings: many users missed the old discreet line, so the header looks like a button. */
-.advanced { border: 1px solid var(--accent); border-left-width: 3px; border-radius: 8px; background: rgba(76, 195, 255, 0.06); }
+.advanced { border: 1px solid var(--muted); border-radius: 8px; background: var(--panel-2); }
 .advanced[open] { padding-bottom: 10px; }
 .advanced > *:not(summary) { margin-left: 10px; margin-right: 10px; }
 .advanced summary { cursor: pointer; list-style: none; padding: 8px 10px; border-radius: 6px; }
 .advanced summary::-webkit-details-marker { display: none; }
-.advanced summary:hover { background: rgba(76, 195, 255, 0.12); }
+.advanced summary:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .advanced summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .advanced[open] summary { margin-bottom: 8px; border-bottom: 1px solid var(--line); border-radius: 6px 6px 0 0; }
-.adv-title { display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 14px; font-weight: 600; }
+.adv-title { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; font-weight: 600; }
 .adv-icon { font-size: 15px; line-height: 1; }
 .adv-chevron { margin-left: auto; font-size: 13px; transition: transform .15s; }
 .advanced[open] .adv-chevron { transform: rotate(180deg); }
@@ -63,10 +63,10 @@ select:disabled { opacity: 0.55; }
 .compare-note { margin: 0 0 10px; padding: 7px 10px; font-size: 12px; line-height: 1.4; color: var(--ink-2); border: 1px solid var(--warn); border-left-width: 3px; border-radius: 6px; }
 table.compare { width: 100%; border-collapse: collapse; font-size: 12px; }
 table.compare th { text-align: left; color: var(--muted); font-weight: 500; font-size: 11px; padding: 5px 6px; border-bottom: 1px solid var(--line); position: sticky; top: -12px; background: var(--panel); }
-table.compare td { padding: 6px; border-bottom: 1px solid rgba(34, 52, 74, 0.6); }
+table.compare td { padding: 6px; border-bottom: 1px solid var(--line); }
 table.compare tbody tr { cursor: pointer; }
 table.compare tbody tr:hover { background: var(--panel-2); }
-table.compare tr.active { background: rgba(76, 195, 255, 0.1); }
+table.compare tr.active { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 table.compare tr.active td:first-child { box-shadow: inset 3px 0 var(--accent); }
 table.compare tr.mn90-row td { border-top: 2px solid var(--line); }
 table.compare .extrapolated { text-decoration: underline dotted; cursor: help; }
@@ -87,16 +87,16 @@ td.deco { color: var(--warn); }
 #tissues { width: 100%; height: 100%; display: block; }
 .tooltip {
   position: absolute; pointer-events: none; z-index: 2;
-  background: #0b1520; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
   padding: 6px 9px; font-size: 12px; color: var(--ink); white-space: nowrap;
   box-shadow: 0 6px 20px rgba(0,0,0,0.35);
 }
 .tip-alert { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
 .tip-alert.crit { background: var(--crit); } .tip-alert.serious { background: var(--serious); } .tip-alert.warn { background: var(--warn); }
 .tooltip i { color: var(--muted); font-style: normal; font-size: 11px; }
-.tip-ceil { display: inline-block; width: 8px; height: 8px; background: rgba(255, 99, 88, 0.6); border-radius: 2px; margin-right: 5px; }
+.tip-ceil { display: inline-block; width: 8px; height: 8px; background: color-mix(in srgb, var(--crit) 60%, transparent); border-radius: 2px; margin-right: 5px; }
 
-.btn.primary { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
 .tx-hint { grid-column: 1 / -1; margin: 0; }
 /* Long options (“On + gauge”, “Off (gauge)”): the field takes the whole row. */
 #tx-field { grid-column: 1 / -1; }

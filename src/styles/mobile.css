@@ -40,7 +40,7 @@
   .time-bar .scene-ctl button {
     width: 48px; height: 48px; background: var(--panel-2); border-color: var(--line);
   }
-  .time-bar .scene-ctl button:active, .time-bar .scene-ctl button.pressed { background: rgba(76, 195, 255, 0.45); }
+  .time-bar .scene-ctl button:active, .time-bar .scene-ctl button.pressed { background: color-mix(in srgb, var(--accent) 45%, transparent); }
   .time-bar .scene-ctl .hand-sign { width: 30px; height: 30px; }
   .time-bar #btn-pause { min-width: 44px; min-height: 44px; font-size: 13px; }
   .time-bar #btn-pause .lbl { display: none; }
@@ -51,7 +51,7 @@
   #scene-size {
     display: grid; place-items: center; position: absolute; right: 6px; top: 6px; z-index: 2;
     width: 36px; height: 36px; padding: 0; cursor: pointer;
-    color: #fff; background: rgba(5, 12, 20, 0.6); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
+    color: #fff; background: var(--shade); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
   }
   .scene-top { right: 48px; }
   .scene-hint { right: 8px; }
